@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { apiErrorMessage } from '../../../../core/api/api-error';
-import { ApiCostDetail, ApiInventoryItem, ApiMeasurementUnit, ApiPriceHistoryRecord } from '../../../../core/api/contracts';
+import { ApiInventoryItem, ApiMeasurementUnit, ApiPriceHistoryRecord } from '../../../../core/api/contracts';
 import { asNumber, formatMoney } from '../../../../core/api/format';
 import { AdministrationApiService } from '../../../../core/api/administration-api.service';
 import { InventoryApiService } from '../../../../core/api/inventory-api.service';
@@ -15,24 +15,12 @@ import { SessionStore } from '../../../../core/auth/session.store';
   imports: [FormsModule, RouterLink],
   template: `
     <section class="op-shell">
-      <header class="op-header"><div><p class="op-eyebrow">ADMINISTRACIÓN · PROVEEDORES</p><h1 class="op-title">Proveedores y precios</h1><p class="op-lede">Actualiza el costo de cualquier insumo y consulta el efecto persistido en las recetas.</p></div><a class="op-button op-button--secondary" routerLink="/app/administracion/margenes">Ver todos los márgenes</a></header>
+      <header class="op-header"><div><p class="op-eyebrow">ADMINISTRACIÓN · PROVEEDORES</p><h1 class="op-title">Proveedores y precios</h1><p class="op-lede">Edita el precio de cualquier insumo y consulta el historial de cambios.</p></div><a class="op-button op-button--secondary" routerLink="/app/administracion/margenes">Ver todos los márgenes</a></header>
       @if (sessionStore.session()?.source === 'demo') { <p class="op-info">Inicia sesión como administrador para aplicar precios reales. <a routerLink="/acceso">Ir al acceso</a>.</p> }
       @if (error()) { <p class="op-error" role="alert">{{ error() }}</p> }
       @if (success()) { <p class="op-info" role="status">{{ success() }}</p> }
       @if (loading()) { <div class="op-empty">Consultando precio y costos actuales…</div> }
       @else {
-        <div class="price-grid">
-          <section class="op-panel price-card" aria-labelledby="beef-title"><p class="op-eyebrow">ESCENARIO OFICIAL</p><h2 id="beef-title">Carne de res</h2><p class="supplier">{{ beef()?.supplier_name || 'Proveedor registrado' }}</p>
-            <div class="price-comparison"><div><span>Precio anterior</span><strong>Bs 48,00</strong><small>por kg</small></div><span class="price-arrow" aria-hidden="true">→</span><div><span>Nuevo precio</span><strong>Bs 56,00</strong><small>por kg</small></div></div>
-            <p class="current-price">Costo actual registrado: <strong>{{ beef() ? money(currentKgPrice()) : 'No disponible' }} / kg</strong></p>
-            <button class="op-button apply-button" type="button" [disabled]="applying() || applied() || !beef() || sessionStore.session()?.source !== 'api'" (click)="applyPrice()">{{ applying() ? 'Aplicando cambio…' : applied() ? 'Precio de 56 Bs/kg aplicado' : 'Aplicar 56 Bs/kg' }}</button>
-          </section>
-          <section class="op-panel impact-card" aria-labelledby="impact-title"><p class="op-eyebrow">IMPACTO EN RECETAS</p><h2 id="impact-title">Productos afectados</h2><p>El costo de cada receta se recalcula con el precio vigente de todos sus insumos.</p>
-            @if (affected().length) { <div class="impact-list">@for (cost of affected(); track cost.id) { <div><span>{{ cost.name }}</span><strong>+{{ money(cost.cost_delta) }}</strong></div> }</div> }
-            @else { <div class="op-empty">No hay incrementos registrados frente al costo base.</div> }
-            <p class="impact-note">En el caso oficial, el alza de carne afecta a los platos. Otros cambios de insumos también pueden afectar bebidas.</p>
-          </section>
-        </div>
         <div class="management-grid">
           <section class="op-panel editor-card" aria-labelledby="edit-price-title"><p class="op-eyebrow">ACTUALIZACIÓN MANUAL</p><h2 id="edit-price-title">Nuevo costo de un insumo</h2><p class="editor-intro">Elige cualquier insumo. Los cambios se guardan en inventario e historial y recalculan los márgenes.</p>
             <form (ngSubmit)="saveIngredientPrice()"><label class="op-label" for="ingredient-price-id">Insumo</label><select id="ingredient-price-id" name="ingredientId" class="op-input" [ngModel]="ingredientId()" (ngModelChange)="selectIngredient($event)" required><option value="">Selecciona un insumo</option>@for (item of inventory(); track item.id) { <option [value]="item.id">{{ item.name }}</option> }</select>
@@ -59,24 +47,17 @@ export class PricesPageComponent implements OnInit {
   readonly sessionStore = inject(SessionStore);
   readonly money = formatMoney;
   readonly inventory = signal<ApiInventoryItem[]>([]);
-  readonly costs = signal<ApiCostDetail[]>([]);
   readonly priceHistory = signal<ApiPriceHistoryRecord[]>([]);
   readonly loading = signal(true);
-  readonly applying = signal(false);
   readonly savingPrice = signal(false);
   readonly error = signal('');
   readonly success = signal('');
   readonly ingredientId = signal('');
   readonly selectedIngredient = computed(() => this.inventory().find((item) => item.id === this.ingredientId()));
-  readonly beef = computed(() => this.inventory().find((item) => item.id === 'INS-01'));
-  readonly affected = computed(() => this.costs().filter((cost) => asNumber(cost.cost_delta) > 0));
-  readonly applied = computed(() => Math.abs(this.currentKgPrice() - 56) < 0.001);
   newPrice: number | null = null;
   priceNote = '';
 
   ngOnInit(): void { this.loadData(); }
-
-  currentKgPrice(): number { return asNumber(this.beef()?.unit_cost ?? 0) * 1000; }
 
   priceUnit(unit: ApiMeasurementUnit): string { return unit === 'g' ? 'kg' : unit === 'ml' ? 'L' : 'unid'; }
 
@@ -102,20 +83,9 @@ export class PricesPageComponent implements OnInit {
     if (this.sessionStore.session()?.source !== 'api') { this.loading.set(false); return; }
     this.loading.set(true);
     this.error.set('');
-    forkJoin({ inventory: this.inventoryApi.inventory(), costs: this.adminApi.costs(), history: this.adminApi.priceHistory() }).subscribe({
-      next: ({ inventory, costs, history }) => { this.inventory.set(inventory); this.costs.set(costs); this.priceHistory.set(history); this.loading.set(false); if (this.ingredientId()) this.selectIngredient(this.ingredientId()); },
+    forkJoin({ inventory: this.inventoryApi.inventory(), history: this.adminApi.priceHistory() }).subscribe({
+      next: ({ inventory, history }) => { this.inventory.set(inventory); this.priceHistory.set(history); this.loading.set(false); if (this.ingredientId()) this.selectIngredient(this.ingredientId()); },
       error: (error: unknown) => { this.loading.set(false); this.error.set(apiErrorMessage(error, 'No se pudieron consultar los precios.')); },
-    });
-  }
-
-  applyPrice(): void {
-    if (this.applying() || this.applied() || this.sessionStore.session()?.source !== 'api') return;
-    this.applying.set(true);
-    this.error.set('');
-    this.success.set('');
-    this.adminApi.applyBeefPrice().subscribe({
-      next: () => { this.applying.set(false); this.success.set('Precio de carne actualizado a Bs 56,00/kg. Se recalcularon costos y márgenes.'); this.loadData(); },
-      error: (error: unknown) => { this.applying.set(false); this.error.set(apiErrorMessage(error, 'No se pudo actualizar el precio de la carne.')); },
     });
   }
 
