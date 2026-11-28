@@ -160,6 +160,17 @@ export interface UpdateIngredientPriceRequest {
   note?: string;
 }
 
+export interface ApiPriceHistoryRecord {
+  id: string;
+  ingredient_id: string;
+  ingredient_name: string;
+  supplier_name: string | null;
+  unit: ApiMeasurementUnit;
+  unit_cost: ApiNumber;
+  recorded_at: string;
+  note: string | null;
+}
+
 export interface BeefDemoResponse {
   ok: boolean;
   costs: ApiProductCost[];

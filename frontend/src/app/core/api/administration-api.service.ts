@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ApiCostDetail, ApiDashboardSummary, ApiOfficialScenarioResponse, ApiRecommendationHistoryItem, ApiRecommendationsResponse, ApiTeamUser, ApiUser, ApiWasteRecord, BeefDemoResponse, CreateTeamUserRequest, CreateWasteRequest, ReviewRecommendationRequest, ReviewRecommendationResponse, UpdateIngredientPriceRequest } from './contracts';
+import { ApiCostDetail, ApiDashboardSummary, ApiOfficialScenarioResponse, ApiPriceHistoryRecord, ApiRecommendationHistoryItem, ApiRecommendationsResponse, ApiTeamUser, ApiUser, ApiWasteRecord, BeefDemoResponse, CreateTeamUserRequest, CreateWasteRequest, ReviewRecommendationRequest, ReviewRecommendationResponse, UpdateIngredientPriceRequest } from './contracts';
 
 @Injectable({ providedIn: 'root' })
 export class AdministrationApiService {
@@ -25,6 +25,10 @@ export class AdministrationApiService {
 
   updateIngredientPrice(request: UpdateIngredientPriceRequest): Observable<{ ok: boolean }> {
     return this.http.post<{ ok: boolean }>('/api/admin/prices', request);
+  }
+
+  priceHistory(): Observable<ApiPriceHistoryRecord[]> {
+    return this.http.get<ApiPriceHistoryRecord[]>('/api/admin/prices/history');
   }
 
   generateRecommendations(): Observable<ApiRecommendationsResponse> {
