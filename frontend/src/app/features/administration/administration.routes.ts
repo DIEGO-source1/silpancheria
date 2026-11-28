@@ -32,7 +32,13 @@ export const administrationRoutes: Routes = [
         (page) => page.InventoryPageComponent,
       ),
   },
-  sectionRoute('precios', 'Proveedores y precios', 'Registra y consulta las variaciones en el costo de los insumos.', 'price'),
+  {
+    path: 'precios',
+    canActivate: [roleGuard],
+    data: { roles: administratorRole, title: 'Proveedores y precios', icon: 'price' },
+    loadComponent: () =>
+      import('./pages/prices/prices-page.component').then((page) => page.PricesPageComponent),
+  },
   sectionRoute('margenes', 'Costos y márgenes', 'Compara el costo actualizado de las recetas con el precio de venta.', 'chart'),
   sectionRoute('recomendaciones', 'Recomendaciones IA', 'Revisa sugerencias generadas a partir de los datos del negocio.', 'sparkles'),
   sectionRoute('mermas', 'Mermas', 'Consulta las pérdidas de insumos registradas durante la operación.', 'waste'),
