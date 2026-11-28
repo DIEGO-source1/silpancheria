@@ -1,0 +1,27 @@
+:host { display: block; }
+.recommendation-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, .75fr); align-items: start; gap: 1rem; }
+.panel-head { display: flex; align-items: start; justify-content: space-between; gap: .8rem; }
+h2 { margin: 0; font: 500 1.45rem Georgia, "Times New Roman", serif; letter-spacing: -.035em; }
+.generated-at { margin: .7rem 0 1rem; color: #849187; font-size: .69rem; }
+.ai-text { margin: 0; padding: 1rem; border-left: 3px solid #8da98b; border-radius: .25rem .7rem .7rem .25rem; background: #f2f7f0; color: #425d48; font-size: .8rem; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.human-note { margin: 1rem 0 0; color: #7a897e; font-size: .72rem; }
+.comparison-panel { margin-top: 1rem; }
+.comparison-copy { color: #738177; font-size: .76rem; line-height: 1.55; }
+.official-example { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: 1rem 0; padding: .8rem; border-radius: .75rem; background: #f5f2e8; color: #736a4d; font-size: .72rem; }
+.official-example span { flex-basis: 100%; }
+.official-example strong { padding: .45rem .55rem; border-radius: .45rem; background: #fffefa; color: #645638; }
+td strong { display: block; min-width: 140px; font-size: .76rem; }
+td small { display: block; max-width: 250px; margin-top: .28rem; color: #859287; font-size: .66rem; line-height: 1.4; }
+.critical-row { background: #fffaf4; }
+.review-panel { position: sticky; top: 1rem; }
+.review-panel > p:not(.op-eyebrow):not(.decision-final) { margin: .8rem 0 1.3rem; color: #748178; font-size: .76rem; line-height: 1.55; }
+.review-panel textarea { min-height: 100px; resize: vertical; line-height: 1.5; }
+.review-actions { display: grid; gap: .6rem; margin-top: .8rem; }
+.decision-final { padding: .85rem; border-radius: .7rem; background: #eef5ed; color: #4f7556; font-size: .77rem; line-height: 1.5; }
+.history-section { margin-top: 1.5rem; }
+.history-section h2 { margin-bottom: .75rem; font-size: 1.2rem; }
+.history-list { display: flex; flex-wrap: wrap; gap: .5rem; }
+.history-list button { display: flex; align-items: center; gap: .6rem; padding: .6rem .8rem; border: 1px solid #e1e8de; border-radius: .65rem; background: #fffefa; color: #5e6d61; font-size: .7rem; cursor: pointer; }
+.history-list button.is-selected { border-color: #709477; background: #f0f6ee; }
+.history-list strong { color: #4f7856; }
+@media (max-width: 1000px) { .recommendation-layout { grid-template-columns: 1fr; } .review-panel { position: static; } }

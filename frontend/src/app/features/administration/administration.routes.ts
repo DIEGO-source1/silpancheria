@@ -46,6 +46,14 @@ export const administrationRoutes: Routes = [
     loadComponent: () =>
       import('./pages/margins/margins-page.component').then((page) => page.MarginsPageComponent),
   },
-  sectionRoute('recomendaciones', 'Recomendaciones IA', 'Revisa sugerencias generadas a partir de los datos del negocio.', 'sparkles'),
+  {
+    path: 'recomendaciones',
+    canActivate: [roleGuard],
+    data: { roles: administratorRole, title: 'Recomendaciones IA', icon: 'sparkles' },
+    loadComponent: () =>
+      import('./pages/recommendations/recommendations-page.component').then(
+        (page) => page.RecommendationsPageComponent,
+      ),
+  },
   sectionRoute('mermas', 'Mermas', 'Consulta las pérdidas de insumos registradas durante la operación.', 'waste'),
 ];

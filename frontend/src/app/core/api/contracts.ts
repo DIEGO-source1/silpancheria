@@ -192,6 +192,8 @@ export interface ApiRecommendationHistoryItem {
   id: ApiNumber;
   created_at: string;
   status: 'Pendiente' | 'Aprobada' | 'Descartada';
+  payload: { suggestions: ApiPurchaseSuggestion[]; critical: ApiPurchaseSuggestion[]; generatedAt: string };
+  traditional: ApiTraditionalRecommendation[];
   ai_text: string;
   reviewed_at: string | null;
   review_note: string | null;
