@@ -57,16 +57,35 @@ export interface ApiOrder {
   total: ApiNumber;
   created_at: string;
   items?: ApiOrderItem[];
+  area_status?: Array<{ area: ApiPreparationArea; status: ApiOrderStatus }>;
 }
 
 export interface CreateOrderResponse {
   order: ApiOrder;
   consumption: Record<string, number>;
   alerts: string[];
+  comandas: Record<ApiPreparationArea, ApiOrderItem[]>;
 }
 
 export interface UpdateOrderStatusRequest {
+  area: ApiPreparationArea;
   status: ApiOrderStatus;
+}
+
+export interface ApiKitchenComanda {
+  order_id: ApiNumber;
+  mode: ApiOrderMode;
+  table_number: string | null;
+  total: ApiNumber;
+  created_at: string;
+  area: ApiPreparationArea;
+  status: ApiOrderStatus;
+  items: ApiOrderItem[];
+}
+
+export interface ApiKitchenOrdersResponse {
+  kitchen: ApiKitchenComanda[];
+  bar: ApiKitchenComanda[];
 }
 
 export interface ApiInventoryItem {
@@ -97,6 +116,15 @@ export interface ApiProductCost {
   margin?: ApiNumber;
 }
 
+export interface ApiCostDetail {
+  id: string;
+  name: string;
+  sale_price: ApiNumber;
+  current_cost: ApiNumber;
+  margin_pct: ApiNumber;
+  cost_delta: ApiNumber;
+}
+
 export interface ApiDashboardSummary {
   sales: ApiNumber;
   activeOrders: number;
@@ -116,19 +144,57 @@ export interface BeefDemoResponse {
 }
 
 export interface ApiTraditionalRecommendation {
+  ingredientId: string;
   ingredient: string;
   buy: ApiNumber;
+  unit: ApiMeasurementUnit;
+}
+
+export interface ApiPurchaseSuggestion {
+  ingredientId: string;
+  name: string;
+  unit: ApiMeasurementUnit;
+  stock: number;
+  minimumStock: number;
+  avgDailyUse: number;
+  traditionalBuy: number;
+  aiSuggestedBuy: number;
+  unitCost: number;
+  supplier: string | null;
+  reason: string;
 }
 
 export interface ApiRecommendationsResponse {
+  recommendationId: ApiNumber;
+  status: 'Pendiente' | 'Aprobada' | 'Descartada';
+  createdAt: string;
+  suggestions: ApiPurchaseSuggestion[];
   traditional: ApiTraditionalRecommendation[];
-  ai: string | null;
-  source: {
-    inventory: ApiInventoryItem[];
-    priceHistory: Array<{ ingredient_id: string; unit_cost: ApiNumber; recorded_at: string }>;
-    sales: Array<{ product_id: string; qty: ApiNumber }>;
+  ai: string;
+  comparison: {
+    traditionalRule: string;
+    example: { beef: number; orange: number };
   };
   requiresHumanApproval: boolean;
+}
+
+export interface ReviewRecommendationRequest {
+  decision: 'Aprobada' | 'Descartada';
+  note?: string;
+}
+
+export interface ReviewRecommendationResponse {
+  ok: boolean;
+  review: { id: ApiNumber; status: 'Aprobada' | 'Descartada'; reviewed_at: string; review_note: string };
+}
+
+export interface ApiRecommendationHistoryItem {
+  id: ApiNumber;
+  created_at: string;
+  status: 'Pendiente' | 'Aprobada' | 'Descartada';
+  ai_text: string;
+  reviewed_at: string | null;
+  review_note: string | null;
 }
 
 export interface ApiWasteRecord {
