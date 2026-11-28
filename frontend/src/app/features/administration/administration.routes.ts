@@ -23,7 +23,15 @@ export const administrationRoutes: Routes = [
     'chart',
   ),
   sectionRoute('ventas', 'Ventas', 'Consulta los pedidos y las ventas del negocio.', 'chart'),
-  sectionRoute('inventario', 'Inventario', 'Revisa las existencias actuales y sus niveles mínimos.', 'package'),
+  {
+    path: 'inventario',
+    canActivate: [roleGuard],
+    data: { roles: administratorRole, title: 'Inventario', icon: 'package' },
+    loadComponent: () =>
+      import('../inventory/pages/inventory/inventory-page.component').then(
+        (page) => page.InventoryPageComponent,
+      ),
+  },
   sectionRoute('precios', 'Proveedores y precios', 'Registra y consulta las variaciones en el costo de los insumos.', 'price'),
   sectionRoute('margenes', 'Costos y márgenes', 'Compara el costo actualizado de las recetas con el precio de venta.', 'chart'),
   sectionRoute('recomendaciones', 'Recomendaciones IA', 'Revisa sugerencias generadas a partir de los datos del negocio.', 'sparkles'),

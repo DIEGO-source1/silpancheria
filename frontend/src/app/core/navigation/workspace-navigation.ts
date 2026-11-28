@@ -22,6 +22,7 @@ export const WORKSPACE_NAVIGATION: readonly WorkspaceNavigationItem[] = [
   { label: 'Pedidos', path: '/app/caja/pedidos', icon: 'orders', group: 'Trabajo diario', roles: FRONT_OF_HOUSE_ROLES },
   { label: 'Cocina', path: '/app/cocina', icon: 'chef', group: 'Trabajo diario', roles: SERVICE_ROLES },
   { label: 'Barra', path: '/app/barra', icon: 'cup', group: 'Trabajo diario', roles: SERVICE_ROLES },
+  { label: 'Inventario', path: '/app/inventario', icon: 'package', group: 'Trabajo diario', roles: ['cocina_barra'] },
   { label: 'Panel', path: '/app/administracion', icon: 'chart', group: 'Control del negocio', roles: ADMIN_ROLE },
   { label: 'Ventas', path: '/app/administracion/ventas', icon: 'chart', group: 'Control del negocio', roles: ADMIN_ROLE },
   { label: 'Inventario', path: '/app/administracion/inventario', icon: 'package', group: 'Control del negocio', roles: ADMIN_ROLE },

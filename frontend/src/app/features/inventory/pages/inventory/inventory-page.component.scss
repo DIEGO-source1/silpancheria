@@ -1,0 +1,14 @@
+:host { display: block; }
+.summary-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin-bottom: 1rem; }
+.op-stat.has-alerts { border-color: #edd9c9; background: #fcf2ea; }
+.op-stat.has-alerts strong { color: #aa5d35; }
+.alerts-panel { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; padding: 1.1rem 1.3rem; border: 1px solid #ecd9c8; border-radius: 1rem; background: #fff8f1; }
+.alerts-panel h2 { margin: 0; font: 500 1.3rem Georgia, "Times New Roman", serif; letter-spacing: -.03em; }
+.alert-list { display: flex; flex-wrap: wrap; gap: .4rem; }
+.alert-list span { padding: .55rem .7rem; border-radius: .6rem; background: #f9ebe0; color: #875333; font-size: .7rem; }
+.alert-list strong { color: #a14b30; }
+td strong { display: block; font-size: .78rem; }
+td small { display: block; margin-top: .25rem; color: #9aa59b; font-size: .65rem; }
+.low-row { background: #fff9f4; }
+@media (max-width: 760px) { .alerts-panel { display: block; } .alert-list { margin-top: .8rem; } }
+@media (max-width: 520px) { .summary-row { grid-template-columns: 1fr 1fr; } .op-stat { padding: .9rem; } }

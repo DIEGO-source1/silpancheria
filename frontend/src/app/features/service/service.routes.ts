@@ -5,6 +5,15 @@ const serviceRoles = ['cocina_barra', 'administrador'] as const;
 
 export const serviceRoutes: Routes = [
   {
+    path: 'inventario',
+    canActivate: [roleGuard],
+    data: { roles: serviceRoles, title: 'Inventario', icon: 'package' },
+    loadComponent: () =>
+      import('../inventory/pages/inventory/inventory-page.component').then(
+        (page) => page.InventoryPageComponent,
+      ),
+  },
+  {
     path: 'cocina',
     canActivate: [roleGuard],
     data: {
