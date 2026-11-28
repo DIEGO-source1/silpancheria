@@ -4,9 +4,18 @@ const {GoogleGenerativeAI}=require('@google/generative-ai');
 const {pool}=require('./db'),{auth,roles,login}=require('./auth');
 const app=express();
 app.use(helmet({contentSecurityPolicy:false}));
-const origins=(process.env.CORS_ORIGIN||'http://localhost:3000').split(',').map(x=>x.trim());
+const origins=(process.env.CORS_ORIGIN||'http://localhost:4200,http://localhost:3000').split(',').map(x=>x.trim()).filter(Boolean);
 app.use(cors({origin:(origin,cb)=>!origin||origins.includes(origin)?cb(null,true):cb(new Error('Origen no permitido'))}));
 app.use(express.json({limit:'1mb'}));
+
+// Respuesta informativa para que abrir la URL base no muestre "Cannot GET /".
+app.get('/',(req,res)=>res.json({
+  name:'SILPAN AI API',
+  ok:true,
+  message:'API activa. Usa las rutas /api/*.',
+  health:'/api/health',
+  docs:'Consulta backend/README.md para ver los endpoints disponibles.'
+}));
 // Vercel rewrite: /api/:path* -> /api/index?path=:path*
 app.use((req,res,next)=>{const forwarded=req.query.path;if(typeof forwarded==='string'&&forwarded){req.url='/api/'+forwarded.replace(/^\/+/, '');}next();});
 app.use('/api/auth',rateLimit({windowMs:15*60*1000,max:30,standardHeaders:true,legacyHeaders:false}));
@@ -118,6 +127,14 @@ app.get('/api/admin/recommendations/history',auth,roles('admin'),asyncRoute(asyn
  res.json(r.rows);
 }));
 app.post('/api/admin/bootstrap',asyncRoute(async(req,res)=>{const secret=process.env.ADMIN_BOOTSTRAP_SECRET;if(!secret||req.headers['x-bootstrap-secret']!==secret)return res.status(403).json({error:'Bootstrap no autorizado'});const {name,email,password}=req.body;if(!name||!email||!password||password.length<16)return res.status(400).json({error:'Datos inválidos; contraseña de al menos 16 caracteres'});const exists=await pool.query("SELECT id FROM app_users WHERE role='admin'");if(exists.rowCount)return res.status(409).json({error:'Ya existe el administrador único'});const hash=await bcrypt.hash(password,12);const u=await pool.query("INSERT INTO app_users(name,email,password_hash,role) VALUES($1,lower($2),$3,'admin') RETURNING id,name,email,role",[name,email,hash]);res.status(201).json({user:u.rows[0]})}));
+
+// Respuesta JSON clara para rutas inexistentes, en lugar del HTML "Cannot GET" de Express.
+app.use((req,res)=>res.status(404).json({
+  error:'Ruta no encontrada',
+  method:req.method,
+  path:req.originalUrl,
+  hint:'Comprueba que la ruta comience con /api/ y que el método HTTP sea correcto.'
+}));
 
 app.use((err,req,res,next)=>{
   console.error(err);
