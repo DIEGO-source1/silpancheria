@@ -26,7 +26,6 @@ export const WORKSPACE_NAVIGATION: readonly WorkspaceNavigationItem[] = [
   { label: 'Panel', path: '/app/administracion', icon: 'chart', group: 'Control del negocio', roles: ADMIN_ROLE },
   { label: 'Ventas', path: '/app/administracion/ventas', icon: 'chart', group: 'Control del negocio', roles: ADMIN_ROLE },
   { label: 'Inventario', path: '/app/administracion/inventario', icon: 'package', group: 'Control del negocio', roles: ADMIN_ROLE },
-  { label: 'Menú y recetas', path: '/app/administracion/recetas', icon: 'chef', group: 'Control del negocio', roles: ADMIN_ROLE },
   { label: 'Proveedores y precios', path: '/app/administracion/precios', icon: 'price', group: 'Control del negocio', roles: ADMIN_ROLE },
   { label: 'Costos y márgenes', path: '/app/administracion/margenes', icon: 'chart', group: 'Control del negocio', roles: ADMIN_ROLE },
   { label: 'Recomendaciones IA', path: '/app/administracion/recomendaciones', icon: 'sparkles', group: 'Control del negocio', roles: ADMIN_ROLE },

@@ -102,3 +102,8 @@ npm test
 npm run check
 ```
 Las pruebas unitarias cubren catálogo, integridad de recetas, stock final del caso y alza de costo de carne. Ejecuta pruebas de integración contra Neon de prueba antes de producción.
+
+
+## Vercel routing fix
+
+The API uses `api/[...path].js` as a filesystem catch-all for `/api/*`. The `vercel.json` intentionally has no rewrite to `/api/index`; Vercel routes API paths directly to the catch-all function. Keep the Vercel Root Directory set to `backend`.

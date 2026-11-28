@@ -2,7 +2,7 @@
   "name": "silpan-ai-el-valle",
   "version": "1.0.0",
   "private": true,
-  "description": "Sistema de gesti\u00f3n inteligente para Silpancher\u00eda El Valle - Hackathon Cochabamba 2026",
+  "description": "Sistema de gestión inteligente para Silpanchería El Valle - Hackathon Cochabamba 2026",
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
@@ -10,7 +10,7 @@
     "seed": "node scripts/seed.js",
     "test": "node --test tests/domain.test.js",
     "admin:create": "node scripts/create-admin.js",
-    "check": "node --check src/server.js && node --check src/auth.js && node --check src/db.js && node --check api/index.js"
+    "check": "node --check src/server.js && node --check src/auth.js && node --check src/db.js && node --check api/index.js && node --check \"api/[...path].js\""
   },
   "engines": {
     "node": "22.x"
