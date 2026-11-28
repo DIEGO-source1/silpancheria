@@ -1,0 +1,11 @@
+:host { display: block; }
+.margin-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin-bottom: 1rem; }
+.table-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.table-head span { color: #8b978e; font-size: .68rem; }
+td strong { display: block; min-width: 160px; font-size: .78rem; }
+td small { display: block; margin-top: .25rem; color: #98a59a; font-size: .65rem; }
+.affected-row { background: #fffbf6; }
+.delta { color: #6b806d; font-size: .73rem; font-weight: 700; white-space: nowrap; }
+.delta.is-higher, .margin-value.is-lower { color: #a85634; }
+.margin-value { font-weight: 800; white-space: nowrap; }
+@media (max-width: 600px) { .margin-summary { gap: .45rem; } .op-stat { padding: .9rem; } .table-head span { display: none; } }

@@ -39,7 +39,13 @@ export const administrationRoutes: Routes = [
     loadComponent: () =>
       import('./pages/prices/prices-page.component').then((page) => page.PricesPageComponent),
   },
-  sectionRoute('margenes', 'Costos y márgenes', 'Compara el costo actualizado de las recetas con el precio de venta.', 'chart'),
+  {
+    path: 'margenes',
+    canActivate: [roleGuard],
+    data: { roles: administratorRole, title: 'Costos y márgenes', icon: 'chart' },
+    loadComponent: () =>
+      import('./pages/margins/margins-page.component').then((page) => page.MarginsPageComponent),
+  },
   sectionRoute('recomendaciones', 'Recomendaciones IA', 'Revisa sugerencias generadas a partir de los datos del negocio.', 'sparkles'),
   sectionRoute('mermas', 'Mermas', 'Consulta las pérdidas de insumos registradas durante la operación.', 'waste'),
 ];
