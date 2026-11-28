@@ -1,0 +1,127 @@
+:host {
+  display: block;
+}
+
+.public-header {
+  position: relative;
+  z-index: 10;
+  border-bottom: 1px solid rgb(38 52 47 / 8%);
+  background: rgb(255 254 250 / 94%);
+  backdrop-filter: blur(12px);
+}
+
+.header-inner {
+  display: flex;
+  width: min(100% - 3rem, 1160px);
+  min-height: 84px;
+  align-items: center;
+  justify-content: space-between;
+  margin-inline: auto;
+}
+
+.brand-link {
+  text-decoration: none;
+}
+
+.navigation {
+  display: flex;
+  align-items: center;
+  gap: 2.25rem;
+}
+
+.navigation > a {
+  color: var(--color-muted);
+  font-size: .88rem;
+  font-weight: 550;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.navigation > a:hover {
+  color: var(--color-forest);
+}
+
+.navigation .access-link {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  gap: .6rem;
+  padding: 0 1.2rem;
+  border-radius: 999px;
+  background: var(--color-forest);
+  color: white;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.access-link app-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.navigation .access-link:hover {
+  transform: translateY(-2px);
+  background: var(--color-forest-dark);
+  color: white;
+}
+
+.menu-toggle {
+  display: none;
+  width: 46px;
+  height: 46px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-line);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  .header-inner {
+    width: min(100% - 2rem, 1160px);
+    min-height: 72px;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+
+  .navigation {
+    position: absolute;
+    top: calc(100% + 1px);
+    right: 0;
+    left: 0;
+    display: none;
+    align-items: stretch;
+    flex-direction: column;
+    gap: .25rem;
+    padding: .8rem 1rem 1.1rem;
+    border-bottom: 1px solid var(--color-line);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .navigation.is-open {
+    display: flex;
+  }
+
+  .navigation > a {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    padding-inline: .8rem;
+  }
+
+  .navigation .access-link {
+    justify-content: center;
+    margin-top: .35rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navigation > a,
+  .navigation .access-link {
+    transition: none;
+  }
+}
