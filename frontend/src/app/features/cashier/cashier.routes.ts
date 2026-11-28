@@ -28,8 +28,8 @@ export const cashierRoutes: Routes = [
       icon: 'orders',
     },
     loadComponent: () =>
-      import('../workspace/pages/workspace-section/workspace-section-page.component').then(
-        (page) => page.WorkspaceSectionPageComponent,
+      import('./pages/orders/orders-page.component').then(
+        (page) => page.OrdersPageComponent,
       ),
   },
 ];

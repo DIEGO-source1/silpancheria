@@ -1,0 +1,16 @@
+:host { display: block; }
+.orders-list { display: grid; gap: .9rem; }
+.order-card { padding: 1.15rem 1.35rem; }
+.order-head { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
+.order-kicker { margin: 0 0 .35rem; color: #8a988d; font-size: .64rem; font-weight: 800; letter-spacing: .08em; }
+.order-head h2 { margin: 0; font: 500 1.55rem Georgia, "Times New Roman", serif; letter-spacing: -.04em; }
+.order-body { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1rem; }
+.order-items { display: flex; flex-wrap: wrap; gap: .2rem 1rem; }
+.order-items p { margin: 0; color: #5e6d61; font-size: .77rem; }
+.order-items strong { color: #3c5141; }
+.order-total { display: grid; gap: .25rem; min-width: 85px; text-align: right; }
+.order-total span { color: #839187; font-size: .65rem; }
+.order-total strong { font-size: 1rem; white-space: nowrap; }
+.area-progress { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; margin-top: 1rem; padding-top: .8rem; border-top: 1px solid #edf0e9; }
+.area-progress > span:first-child { margin-right: .3rem; color: #859187; font-size: .66rem; }
+@media (max-width: 600px) { .order-head { align-items: center; } .order-body { display: block; } .order-total { display: flex; justify-content: space-between; margin-top: .8rem; text-align: left; } }
