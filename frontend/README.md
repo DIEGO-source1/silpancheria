@@ -1,59 +1,32 @@
-# Silpancheria
+# Frontend — Silpanchería El Valle
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Interfaz Angular para Caja, Cocina/Barra y Administración. La lógica del negocio, la persistencia, los descuentos de inventario y los cálculos de costos pertenecen al backend.
 
-## Development server
-
-To start a local development server, run:
+## Desarrollo local
 
 ```bash
-ng serve
+npm install
+npm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+La aplicación se sirve en `http://localhost:4200/`.
 
-## Code scaffolding
+## Estructura
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+- `src/app/core/`: estado local de la demo, guardas de ruta, navegación por perfil y tipos para las respuestas de la API.
+- `src/app/features/public/`: portada pública.
+- `src/app/features/access/`: selector frontal de perfil para la demo.
+- `src/app/features/workspace/`: espacio autenticado de demostración, composición del menú y páginas de entrada.
+- `src/app/features/cashier/`, `service/` y `administration/`: rutas independientes para cada área.
+- `src/app/shared/navigation/`: navbar público, navbar de sesión y sidebar reutilizables.
+- `src/app/shared/ui/`: marca e iconos compartidos.
 
-```bash
-ng generate component component-name
-```
+## Integración con la API
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+El contrato frontend/backend está en [`../docs/contrato-frontend-backend.md`](../docs/contrato-frontend-backend.md). Sus rutas son una propuesta que debe acordarse con el compañero a cargo del backend antes de implementar el cliente HTTP.
 
-```bash
-ng generate --help
-```
+El modo de demostración cambia la vista activa en `sessionStorage`; no crea usuarios ni envía credenciales. Al conectar una sesión real, el navbar y las guardas deberán consumir el rol devuelto por la API. Los tipos frontend para productos, pedidos, inventario, márgenes y recomendaciones están en `src/app/core/api/contracts.ts`.
 
-## Building
+## Alcance actual
 
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Esta primera etapa entrega navegación, permisos de vista, rutas por feature y espacios preparados para datos de la API. Las pantallas operativas se completarán en las siguientes etapas del frontend.
