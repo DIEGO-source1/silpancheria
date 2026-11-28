@@ -1,5 +1,7 @@
 # SILPAN AI — Backend completo
 
+**IMPORTANTE:** extrae el contenido de este ZIP directamente en la carpeta raíz del repositorio `silpancheria`. Al terminar, `package.json` y `.env.example` deben quedar visibles en esa misma carpeta; no ejecutes npm desde una carpeta superior o inferior.
+
 Backend independiente para Silpanchería El Valle (Hackathon Cochabamba 2026).
 
 ## Stack
