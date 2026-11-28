@@ -1,0 +1,33 @@
+:host { display: block; }
+.recipe-layout { display: grid; grid-template-columns: minmax(230px, .75fr) minmax(0, 1.55fr); align-items: start; gap: 1rem; }
+.product-list { padding: 1rem; }
+.list-heading, .recipe-heading { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+h2 { margin: 0; font: 500 1.45rem Georgia, "Times New Roman", serif; letter-spacing: -.035em; }
+.list-heading h2 { font-size: 1.25rem; }
+.list-heading button, .add-line { border: 0; background: transparent; color: #216044; font-size: .75rem; font-weight: 750; cursor: pointer; white-space: nowrap; }
+.product-option { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: .8rem; margin-top: .6rem; padding: .75rem; border: 1px solid #e7ece4; border-radius: .65rem; background: #fffefa; color: #31473a; text-align: left; cursor: pointer; }
+.product-option.selected { border-color: #8fb299; background: #f1f7ef; }
+.product-option strong, .product-option small { display: block; }
+.product-option strong { font-size: .76rem; }
+.product-option small { margin-top: .2rem; color: #7d8c80; font-size: .65rem; }
+.product-option b { color: #2f6849; font-size: .72rem; white-space: nowrap; }
+.editor-stack { display: grid; gap: 1rem; min-width: 0; }
+.editor-panel { padding: 1.35rem; }
+.fields { display: grid; gap: .4rem; margin-top: 1rem; }
+.fields .op-label:not(:first-child) { margin-top: .5rem; }
+.product-context, .recipe-help { margin: .6rem 0 1rem; color: #75867a; font-size: .74rem; line-height: 1.55; }
+.price-edit { display: flex; align-items: end; gap: .8rem; margin-top: 1rem; }
+.price-edit > div { width: min(220px, 100%); }
+.price-edit .op-label { display: block; margin-bottom: .35rem; }
+.price-edit .op-button { white-space: nowrap; }
+.cost-summary { display: flex; flex-wrap: wrap; gap: .5rem 1.3rem; margin-top: 1rem; padding: .75rem; border-radius: .6rem; background: #f2f7f0; color: #68806e; font-size: .72rem; }
+.cost-summary strong { margin-left: .3rem; color: #2d6347; }
+.recipe-heading .op-eyebrow { margin-bottom: .2rem; }
+.recipe-lines { display: grid; gap: .65rem; }
+.recipe-line { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(110px, .65fr) auto; align-items: end; gap: .55rem; padding: .7rem; border: 1px solid #e8eee5; border-radius: .7rem; }
+.recipe-line .op-label { display: block; margin-bottom: .35rem; }
+.recipe-line .op-input { width: 100%; }
+.remove-line { padding: .6rem .3rem; border: 0; background: transparent; color: #a3543a; font-size: .68rem; font-weight: 700; cursor: pointer; }
+.save-recipe { width: 100%; margin-top: 1rem; }
+@media (max-width: 920px) { .recipe-layout { grid-template-columns: 1fr; } .product-list { display: flex; flex-wrap: wrap; gap: .5rem; } .list-heading { width: 100%; } .product-option { width: min(250px, 100%); margin: 0; } }
+@media (max-width: 580px) { .recipe-line { grid-template-columns: 1fr 105px; } .remove-line { grid-column: 1 / -1; text-align: right; } .price-edit { align-items: stretch; flex-direction: column; } }

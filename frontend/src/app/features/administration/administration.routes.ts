@@ -28,6 +28,13 @@ export const administrationRoutes: Routes = [
       ),
   },
   {
+    path: 'recetas',
+    canActivate: [roleGuard],
+    data: { roles: administratorRole, title: 'Menú y recetas', icon: 'chef' },
+    loadComponent: () =>
+      import('./pages/recipes/recipes-page.component').then((page) => page.RecipesPageComponent),
+  },
+  {
     path: 'precios',
     canActivate: [roleGuard],
     data: { roles: administratorRole, title: 'Proveedores y precios', icon: 'price' },
