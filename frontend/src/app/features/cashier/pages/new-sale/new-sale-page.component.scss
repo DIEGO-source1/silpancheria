@@ -1,0 +1,50 @@
+:host { display: block; }
+.sale-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, .85fr); align-items: start; gap: 1rem; }
+.mode-options { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+.mode-options label { display: flex; align-items: center; gap: .65rem; min-height: 68px; padding: .75rem; border: 1px solid #dfe5db; border-radius: .8rem; background: #fff; cursor: pointer; }
+.mode-options label.is-selected { border-color: #6e9275; background: #f2f7f0; }
+.mode-options input { accent-color: var(--color-forest); }
+.mode-options span { display: grid; gap: .15rem; }
+.mode-options strong { font-size: .78rem; }
+.mode-options small { color: #7a877d; font-size: .68rem; }
+.table-field { max-width: 240px; margin-top: 1rem; }
+.panel-heading { display: flex; align-items: baseline; justify-content: space-between; }
+.category-title { margin: 1.15rem 0 .35rem; color: #6b7b70; font-size: .65rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.product-row { display: flex; min-height: 66px; align-items: center; justify-content: space-between; gap: .7rem; border-bottom: 1px solid #edf0ea; }
+.product-info { display: grid; gap: .2rem; }
+.product-info strong { font-size: .8rem; }
+.product-info small { color: #758279; font-size: .69rem; }
+.stepper { display: flex; align-items: center; gap: .4rem; }
+.stepper button { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid #dbe4d8; border-radius: .5rem; background: #f3f7f1; color: #3f694a; font-size: 1rem; cursor: pointer; }
+.stepper button:hover:not(:disabled) { background: #e5eee3; }
+.stepper button:disabled { opacity: .35; cursor: not-allowed; }
+.stepper span { min-width: 1.2rem; color: #425244; font-size: .78rem; font-weight: 750; text-align: center; }
+.summary { position: sticky; top: 1rem; }
+.summary .op-panel-title { margin-bottom: 1.4rem; }
+.summary-lines, .receipt-lines { display: grid; gap: .75rem; padding-bottom: 1rem; }
+.summary-lines > div, .receipt-lines > div { display: flex; justify-content: space-between; gap: 1rem; font-size: .76rem; }
+.summary-lines span, .receipt-lines span { color: #617166; }
+.summary-lines strong, .receipt-lines strong { white-space: nowrap; }
+.empty-cart { min-height: 65px; color: #9aa69a; font-size: .77rem; line-height: 1.5; }
+.summary-detail, .summary-total { display: flex; justify-content: space-between; gap: 1rem; padding: .75rem 0; border-top: 1px solid #e9ede6; font-size: .75rem; }
+.summary-detail span, .summary-total span { color: #758177; }
+.summary-detail strong { font-weight: 700; text-align: right; }
+.summary-total { align-items: baseline; margin-top: .35rem; padding-top: 1rem; }
+.summary-total strong { font: 500 1.7rem Georgia, "Times New Roman", serif; letter-spacing: -.045em; }
+.summary-caption { margin: .2rem 0 1rem; color: #8b978e; font-size: .68rem; line-height: 1.5; }
+.confirm-button { width: 100%; }
+.receipt { max-width: 750px; }
+.receipt-head { display: flex; align-items: start; gap: 1rem; }
+.receipt-check { display: grid; width: 2.5rem; height: 2.5rem; flex: 0 0 auto; place-items: center; border-radius: 50%; background: #e6f1e7; color: #3d7950; font-size: 1.25rem; font-weight: 800; }
+.receipt-head h2 { margin: 0; font: 500 2rem Georgia, "Times New Roman", serif; letter-spacing: -.04em; }
+.receipt-head p:last-child { margin: .45rem 0 0; color: #718078; font-size: .78rem; line-height: 1.5; }
+.receipt-meta { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1.6rem 0; }
+.receipt-meta > span { display: grid; min-width: 160px; gap: .35rem; padding: .8rem 1rem; border-radius: .75rem; background: #f4f7f2; font-size: .8rem; }
+.receipt-meta strong { color: #87958a; font-size: .64rem; font-weight: 750; text-transform: uppercase; }
+.receipt-lines { padding: 0 0 1rem; }
+.packaging-note { padding: .7rem .8rem; border-radius: .65rem; background: #f3f6ee; color: #617663; font-size: .74rem; }
+.receipt-total { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-top: 1rem; border-top: 1px solid #dfe6db; color: #5d6f61; font-size: .76rem; }
+.receipt-total strong { color: var(--color-ink); font: 500 1.8rem Georgia, "Times New Roman", serif; }
+.receipt-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.4rem; }
+@media (max-width: 980px) { .sale-layout { grid-template-columns: 1fr; } .summary { position: static; } }
+@media (max-width: 540px) { .mode-options { grid-template-columns: 1fr; } .receipt-meta { gap: .5rem; } .receipt-meta > span { flex: 1; min-width: 120px; } }

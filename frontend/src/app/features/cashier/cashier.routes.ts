@@ -14,8 +14,8 @@ export const cashierRoutes: Routes = [
       icon: 'orders',
     },
     loadComponent: () =>
-      import('../workspace/pages/workspace-section/workspace-section-page.component').then(
-        (page) => page.WorkspaceSectionPageComponent,
+      import('./pages/new-sale/new-sale-page.component').then(
+        (page) => page.NewSalePageComponent,
       ),
   },
   {
