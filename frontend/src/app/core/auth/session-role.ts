@@ -1,4 +1,4 @@
-export type SessionRole = 'caja' | 'cocina' | 'barra' | 'administrador';
+export type SessionRole = 'caja' | 'cocina_barra' | 'administrador';
 
 export interface DemoSession {
   displayName: string;
@@ -14,22 +14,19 @@ export interface RoleOption {
 
 export const ROLE_OPTIONS: readonly RoleOption[] = [
   { id: 'caja', label: 'Caja', description: 'Pedidos y cobros' },
-  { id: 'cocina', label: 'Cocina', description: 'Comandas de platos' },
-  { id: 'barra', label: 'Barra', description: 'Comandas de bebidas' },
+  { id: 'cocina_barra', label: 'Cocina y barra', description: 'Comandas por área' },
   { id: 'administrador', label: 'Administración', description: 'Control del negocio' },
 ];
 
 export const ROLE_LABELS: Record<SessionRole, string> = {
   caja: 'Caja',
-  cocina: 'Cocina',
-  barra: 'Barra',
+  cocina_barra: 'Cocina y barra',
   administrador: 'Administración',
 };
 
 export const DEFAULT_ROUTE_BY_ROLE: Record<SessionRole, string> = {
   caja: '/app/caja/nueva-venta',
-  cocina: '/app/cocina',
-  barra: '/app/barra',
+  cocina_barra: '/app/cocina',
   administrador: '/app/administracion',
 };
 
