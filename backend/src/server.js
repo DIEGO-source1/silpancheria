@@ -83,7 +83,26 @@ app.patch('/api/orders/:id/status',auth,roles('admin','kitchen'),asyncRoute(asyn
 }));
 app.post('/api/admin/prices',auth,roles('admin'),asyncRoute(async(req,res)=>{const {ingredientId,unitCost,note='Actualización administrativa'}=req.body;if(!ingredientId||!Number.isFinite(Number(unitCost))||Number(unitCost)<=0)return res.status(400).json({error:'Precio inválido'});const c=await pool.connect();try{await c.query('BEGIN');const r=await c.query('UPDATE ingredients SET unit_cost=$2 WHERE id=$1 RETURNING supplier_id',[ingredientId,unitCost]);if(!r.rowCount)throw Object.assign(Error('Insumo no encontrado'),{status:404});await c.query('INSERT INTO price_history(id,ingredient_id,supplier_id,recorded_at,unit_cost,note) VALUES($1,$2,$3,current_date,$4,$5)',[`PH-${Date.now()}`,ingredientId,r.rows[0].supplier_id,unitCost,note]);await c.query('COMMIT');res.json({ok:true})}catch(e){await c.query('ROLLBACK');throw e}finally{c.release()}}));
 app.get('/api/admin/waste',auth,roles('admin'),asyncRoute(async(req,res)=>res.json((await pool.query('SELECT w.*,i.name ingredient_name FROM waste w JOIN ingredients i ON i.id=w.ingredient_id ORDER BY recorded_at DESC')).rows)));
-app.post('/api/admin/waste',auth,roles('admin'),asyncRoute(async(req,res)=>{const {ingredientId,quantity,reason}=req.body;const c=await pool.connect();try{await c.query('BEGIN');const r=await c.query('UPDATE ingredients SET stock=stock-$2 WHERE id=$1 AND stock >= $2 RETURNING id',[ingredientId,quantity]);if(!r.rowCount)throw Object.assign(Error('Insumo inexistente o stock insuficiente'),{status:409});await c.query('INSERT INTO waste(id,recorded_at,ingredient_id,quantity,reason) VALUES($1,current_date,$2,$3,$4)',[`MER-${Date.now()}`,ingredientId,quantity,reason]);await c.query("INSERT INTO inventory_movements(ingredient_id,movement_type,quantity) VALUES($1,'MERMA',$2)",[ingredientId,quantity]);await c.query('COMMIT');res.status(201).json({ok:true})}catch(e){await c.query('ROLLBACK');throw e}finally{c.release()}}));
+app.post('/api/admin/waste',auth,roles('admin'),asyncRoute(async(req,res)=>{
+ const {ingredientId,quantity,reason}=req.body||{};
+ const amount=Number(quantity);
+ if(typeof ingredientId!=='string'||!ingredientId.trim()||!Number.isFinite(amount)||amount<=0||typeof reason!=='string'||!reason.trim())
+   return res.status(400).json({error:'Indica insumo, cantidad positiva y motivo de la merma'});
+ const c=await pool.connect();
+ try{
+  await c.query('BEGIN');
+  const ingredient=await c.query('SELECT unit FROM ingredients WHERE id=$1 FOR UPDATE',[ingredientId]);
+  if(!ingredient.rowCount)throw Object.assign(Error('Insumo no encontrado'),{status:404});
+  if(ingredient.rows[0].unit==='unid'&&!Number.isInteger(amount))
+    throw Object.assign(Error('Las unidades deben registrarse como números enteros'),{status:400});
+  const updated=await c.query('UPDATE ingredients SET stock=stock-$2 WHERE id=$1 AND stock >= $2 RETURNING id',[ingredientId,amount]);
+  if(!updated.rowCount)throw Object.assign(Error('Stock insuficiente para registrar la merma'),{status:409});
+  await c.query('INSERT INTO waste(id,recorded_at,ingredient_id,quantity,reason) VALUES($1,current_date,$2,$3,$4)',[`MER-${Date.now()}`,ingredientId,amount,reason.trim()]);
+  await c.query("INSERT INTO inventory_movements(ingredient_id,movement_type,quantity) VALUES($1,'MERMA',$2)",[ingredientId,amount]);
+  await c.query('COMMIT');
+  res.status(201).json({ok:true});
+ }catch(e){await c.query('ROLLBACK');throw e}finally{c.release()}
+}));
 app.get('/api/admin/recommendations',auth,roles('admin'),asyncRoute(async(req,res)=>{
  const inventory=(await pool.query('SELECT i.id,i.name,i.unit,i.stock,i.minimum_stock,i.unit_cost,s.name supplier FROM ingredients i LEFT JOIN suppliers s ON s.id=i.supplier_id ORDER BY i.id')).rows;
  const history=(await pool.query('SELECT ingredient_id,unit_cost,recorded_at FROM price_history ORDER BY recorded_at')).rows;
