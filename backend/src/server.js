@@ -137,8 +137,9 @@ app.get('/api/admin/recommendations',auth,roles('admin'),asyncRoute(async(req,re
    }catch(e){aiText='IA externa no disponible; se conserva la recomendación estadística local.'}
  }
  const payload={suggestions,critical,generatedAt:new Date().toISOString()};
- const saved=await pool.query('INSERT INTO recommendation_reviews(generated_by,payload,traditional,ai_text) VALUES($1,$2,$3,$4) RETURNING id,status,created_at',[req.user.sub,payload,critical.map(x=>({ingredientId:x.ingredientId,name:x.name,buy:x.traditionalBuy,unit:x.unit})),aiText]);
- res.json({recommendationId:saved.rows[0].id,status:saved.rows[0].status,createdAt:saved.rows[0].created_at,suggestions,traditional:critical.map(x=>({ingredientId:x.ingredientId,ingredient:x.name,buy:x.traditionalBuy,unit:x.unit})),ai:aiText,comparison:{traditionalRule:'Reponer exactamente la diferencia entre stock mínimo y stock actual.',example:{beef:Math.max(0,1500-440),orange:Math.max(0,2000-500)}},requiresHumanApproval:true});
+ const traditional=critical.map(x=>({ingredientId:x.ingredientId,ingredient:x.name,buy:x.traditionalBuy,unit:x.unit}));
+ const saved=await pool.query('INSERT INTO recommendation_reviews(generated_by,payload,traditional,ai_text) VALUES($1,$2,$3,$4) RETURNING id,status,created_at',[req.user.sub,JSON.stringify(payload),JSON.stringify(traditional),aiText]);
+ res.json({recommendationId:saved.rows[0].id,status:saved.rows[0].status,createdAt:saved.rows[0].created_at,suggestions,traditional,ai:aiText,comparison:{traditionalRule:'Reponer exactamente la diferencia entre stock mínimo y stock actual.',example:{beef:Math.max(0,1500-440),orange:Math.max(0,2000-500)}},requiresHumanApproval:true});
 }));
 app.patch('/api/admin/recommendations/:id/review',auth,roles('admin'),asyncRoute(async(req,res)=>{
  const {decision,note=''}=req.body;
