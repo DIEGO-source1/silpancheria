@@ -23,3 +23,26 @@ CREATE TABLE IF NOT EXISTS historical_sales(
  quantity INTEGER NOT NULL CHECK(quantity>0)
 );
 CREATE INDEX IF NOT EXISTS historical_sales_date_idx ON historical_sales(sold_on);
+
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS is_demo BOOLEAN NOT NULL DEFAULT FALSE;
+CREATE TABLE IF NOT EXISTS order_area_status (
+  order_id BIGINT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  area TEXT NOT NULL CHECK(area IN ('Cocina','Barra')),
+  status TEXT NOT NULL DEFAULT 'Pendiente'
+    CHECK(status IN ('Pendiente','En preparación','Listo')),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY(order_id, area)
+);
+CREATE TABLE IF NOT EXISTS recommendation_reviews (
+  id BIGSERIAL PRIMARY KEY,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  generated_by BIGINT REFERENCES app_users(id),
+  payload JSONB NOT NULL,
+  traditional JSONB NOT NULL,
+  ai_text TEXT,
+  status TEXT NOT NULL DEFAULT 'Pendiente'
+    CHECK(status IN ('Pendiente','Aprobada','Descartada')),
+  reviewed_by BIGINT REFERENCES app_users(id),
+  reviewed_at TIMESTAMPTZ,
+  review_note TEXT
+);
