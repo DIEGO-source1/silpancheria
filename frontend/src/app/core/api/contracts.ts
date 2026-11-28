@@ -46,6 +46,11 @@ export interface ApiProduct {
   price: ApiNumber;
 }
 
+export interface ApiRecipeLine { ingredientId: string; name: string; unit: ApiMeasurementUnit; quantity: number; unitCost: number }
+export interface ApiAdminProduct { id: string; name: string; category: 'Platos' | 'Bebidas'; area: ApiPreparationArea; salePrice: number; currentCost: number; recipe: ApiRecipeLine[] }
+export interface ProductRecipeInput { ingredientId: string; quantity: number }
+export interface CreateProductRequest { name: string; category: 'Platos' | 'Bebidas'; salePrice: number; recipe: ProductRecipeInput[] }
+
 export interface CreateOrderRequest {
   mode: ApiOrderMode;
   tableNumber?: string | number;
@@ -123,6 +128,7 @@ export interface ApiStockAlert {
   minimum_stock: ApiNumber;
   unit: ApiMeasurementUnit;
 }
+export interface AdjustStockResponse { item: Pick<ApiInventoryItem, 'id' | 'name' | 'unit' | 'stock' | 'minimum_stock'>; difference: number }
 
 export interface ApiProductCost {
   id: string;
@@ -159,6 +165,7 @@ export interface UpdateIngredientPriceRequest {
   unitCost: number;
   note?: string;
 }
+export interface ApiPriceHistoryRecord { id: string; ingredient_id: string; ingredient_name: string; supplier_name: string | null; unit: ApiMeasurementUnit; unit_cost: ApiNumber; recorded_at: string; created_at: string; note: string | null }
 
 export interface BeefDemoResponse {
   ok: boolean;

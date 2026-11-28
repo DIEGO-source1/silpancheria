@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ApiCostDetail, ApiDashboardSummary, ApiOfficialScenarioResponse, ApiRecommendationHistoryItem, ApiRecommendationsResponse, ApiTeamUser, ApiUser, ApiWasteRecord, BeefDemoResponse, CreateTeamUserRequest, CreateWasteRequest, ReviewRecommendationRequest, ReviewRecommendationResponse, UpdateIngredientPriceRequest } from './contracts';
+import { ApiAdminProduct, ApiCostDetail, ApiDashboardSummary, ApiOfficialScenarioResponse, ApiPriceHistoryRecord, ApiRecommendationHistoryItem, ApiRecommendationsResponse, ApiTeamUser, ApiUser, ApiWasteRecord, BeefDemoResponse, CreateProductRequest, CreateTeamUserRequest, CreateWasteRequest, ProductRecipeInput, ReviewRecommendationRequest, ReviewRecommendationResponse, UpdateIngredientPriceRequest } from './contracts';
 
 @Injectable({ providedIn: 'root' })
 export class AdministrationApiService {
@@ -19,6 +19,20 @@ export class AdministrationApiService {
     return this.http.get<ApiCostDetail[]>('/api/admin/costs');
   }
 
+  products(): Observable<ApiAdminProduct[]> { return this.http.get<ApiAdminProduct[]>('/api/admin/products'); }
+
+  createProduct(request: CreateProductRequest): Observable<{ product: { id: string } }> {
+    return this.http.post<{ product: { id: string } }>('/api/admin/products', request);
+  }
+
+  updateProductPrice(id: string, salePrice: number): Observable<{ product: { id: string } }> {
+    return this.http.patch<{ product: { id: string } }>(`/api/admin/products/${encodeURIComponent(id)}/price`, { salePrice });
+  }
+
+  updateProductRecipe(id: string, recipe: ProductRecipeInput[]): Observable<{ ok: boolean }> {
+    return this.http.patch<{ ok: boolean }>(`/api/admin/products/${encodeURIComponent(id)}/recipe`, { recipe });
+  }
+
   applyBeefPrice(): Observable<BeefDemoResponse> {
     return this.http.post<BeefDemoResponse>('/api/admin/prices/beef-demo', {});
   }
@@ -26,6 +40,8 @@ export class AdministrationApiService {
   updateIngredientPrice(request: UpdateIngredientPriceRequest): Observable<{ ok: boolean }> {
     return this.http.post<{ ok: boolean }>('/api/admin/prices', request);
   }
+
+  priceHistory(): Observable<ApiPriceHistoryRecord[]> { return this.http.get<ApiPriceHistoryRecord[]>('/api/admin/prices/history'); }
 
   generateRecommendations(): Observable<ApiRecommendationsResponse> {
     return this.http.get<ApiRecommendationsResponse>('/api/admin/recommendations');

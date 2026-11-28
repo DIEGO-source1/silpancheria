@@ -10,5 +10,12 @@
 td strong { display: block; font-size: .78rem; }
 td small { display: block; margin-top: .25rem; color: #9aa59b; font-size: .65rem; }
 .low-row { background: #fff9f4; }
+.adjust-form { min-width: 260px; }
+.adjust-form label { display: block; margin-bottom: .35rem; color: #667a69; font-size: .68rem; }
+.adjust-form > div { display: flex; align-items: center; gap: .35rem; }
+.adjust-form .op-input { width: 90px; min-width: 0; }
+.adjust-form .op-button { white-space: nowrap; }
+.edit-button, .cancel-button { border: 0; background: transparent; color: #286044; font-size: .72rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.edit-button:hover, .cancel-button:hover { text-decoration: underline; }
 @media (max-width: 760px) { .alerts-panel { display: block; } .alert-list { margin-top: .8rem; } }
 @media (max-width: 520px) { .summary-row { grid-template-columns: 1fr 1fr; } .op-stat { padding: .9rem; } }
