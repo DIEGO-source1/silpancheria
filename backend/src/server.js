@@ -1,6 +1,6 @@
 require('dotenv').config();
 const express=require('express'),cors=require('cors'),helmet=require('helmet'),rateLimit=require('express-rate-limit'),bcrypt=require('bcryptjs');
-const {GoogleGenerativeAI}=require('@google/generative-ai');
+const {buildRecommendation}=require('./recommendation-engine');
 const {pool}=require('./db'),{auth,roles,login}=require('./auth');
 const app=express();
 app.use(helmet({contentSecurityPolicy:false}));
@@ -133,9 +133,10 @@ app.post('/api/admin/waste',auth,roles('admin'),asyncRoute(async(req,res)=>{
 }));
 app.get('/api/admin/recommendations',auth,roles('admin'),asyncRoute(async(req,res)=>{
  const inventory=(await pool.query('SELECT i.id,i.name,i.unit,i.stock,i.minimum_stock,i.unit_cost,s.name supplier FROM ingredients i LEFT JOIN suppliers s ON s.id=i.supplier_id ORDER BY i.id')).rows;
- const history=(await pool.query('SELECT ingredient_id,unit_cost,recorded_at FROM price_history ORDER BY recorded_at')).rows;
+ const history=(await pool.query('SELECT ingredient_id,unit_cost,created_at FROM price_history ORDER BY created_at DESC,id DESC')).rows;
  const sales=(await pool.query('SELECT product_id,sold_on,sum(quantity)::numeric quantity FROM historical_sales GROUP BY product_id,sold_on ORDER BY sold_on')).rows;
  const recipeRows=(await pool.query('SELECT product_id,ingredient_id,quantity FROM recipes')).rows;
+<<<<<<< HEAD
  const avgUse={};
  for(const i of inventory){
    let total=0;
@@ -161,13 +162,45 @@ app.get('/api/admin/recommendations',auth,roles('admin'),asyncRoute(async(req,re
  const payload={suggestions,critical,generatedAt:new Date().toISOString()};
  const saved=await pool.query('INSERT INTO recommendation_reviews(generated_by,payload,traditional,ai_text) VALUES($1,$2,$3,$4) RETURNING id,status,created_at',[req.user.sub,payload,critical.map(x=>({ingredientId:x.ingredientId,name:x.name,buy:x.traditionalBuy,unit:x.unit})),aiText]);
  res.json({recommendationId:saved.rows[0].id,status:saved.rows[0].status,createdAt:saved.rows[0].created_at,suggestions,traditional:critical.map(x=>({ingredientId:x.ingredientId,ingredient:x.name,buy:x.traditionalBuy,unit:x.unit})),ai:aiText,comparison:{traditionalRule:'Reponer exactamente la diferencia entre stock mínimo y stock actual.',example:{beef:Math.max(0,1500-440),orange:Math.max(0,2000-500)}},requiresHumanApproval:true});
+=======
+ const products=(await pool.query(`SELECT p.id,p.name,p.sale_price,p.base_cost,round(sum(r.quantity*i.unit_cost),2) current_cost
+   FROM products p JOIN recipes r ON r.product_id=p.id JOIN ingredients i ON i.id=r.ingredient_id
+   WHERE p.active GROUP BY p.id ORDER BY p.name`)).rows;
+ const orders=(await pool.query("SELECT id,mode,table_number,status,created_at FROM orders WHERE status IN ('Pendiente','En preparación') ORDER BY created_at LIMIT 100")).rows;
+ const {suggestions,critical,priceSuggestions,waitingOrders,analysis,source,salesDays}=buildRecommendation({inventory,history,sales,recipeRows,products,orders});
+ const traditional=critical.map(x=>({ingredientId:x.ingredientId,ingredient:x.name,buy:x.traditionalBuy,unit:x.unit}));
+ const beef=suggestions.find(item=>item.ingredientId==='INS-01');
+ const orange=suggestions.find(item=>item.ingredientId==='INS-11');
+ const comparison={traditionalRule:'Reponer exactamente la diferencia entre stock mínimo y stock actual.',example:{beef:beef?.traditionalBuy||0,orange:orange?.traditionalBuy||0}};
+ const payload={suggestions,critical,priceSuggestions,waitingOrders,source,salesDays,comparison,generatedAt:new Date().toISOString()};
+ const saved=await pool.query('INSERT INTO recommendation_reviews(generated_by,payload,traditional,ai_text) VALUES($1,$2,$3,$4) RETURNING id,status,created_at',[req.user.sub,JSON.stringify(payload),JSON.stringify(traditional),analysis]);
+ res.json({recommendationId:saved.rows[0].id,status:saved.rows[0].status,createdAt:saved.rows[0].created_at,suggestions,traditional,priceSuggestions,waitingOrders,source,ai:analysis,comparison,requiresHumanApproval:true});
+>>>>>>> 9325837 (feat(recomendaciones): propone compras y precios con aprobación)
 }));
 app.patch('/api/admin/recommendations/:id/review',auth,roles('admin'),asyncRoute(async(req,res)=>{
  const {decision,note=''}=req.body;
  if(!['Aprobada','Descartada'].includes(decision))return res.status(400).json({error:'La decisión debe ser Aprobada o Descartada'});
- const r=await pool.query('UPDATE recommendation_reviews SET status=$2,reviewed_by=$3,reviewed_at=now(),review_note=$4 WHERE id=$1 RETURNING id,status,reviewed_at,review_note',[req.params.id,decision,req.user.sub,note]);
- if(!r.rowCount)return res.status(404).json({error:'Recomendación no encontrada'});
- res.json({ok:true,review:r.rows[0]});
+ if(typeof note!=='string'||note.length>500)return res.status(400).json({error:'La nota debe tener hasta 500 caracteres'});
+ const c=await pool.connect();
+ try{
+  await c.query('BEGIN');
+  const found=await c.query('SELECT id,status,payload FROM recommendation_reviews WHERE id=$1 FOR UPDATE',[req.params.id]);
+  if(!found.rowCount)throw Object.assign(Error('Recomendación no encontrada'),{status:404});
+  if(found.rows[0].status!=='Pendiente')throw Object.assign(Error('La recomendación ya fue revisada'),{status:409});
+  const priceSuggestions=decision==='Aprobada'&&Array.isArray(found.rows[0].payload?.priceSuggestions)?found.rows[0].payload.priceSuggestions:[];
+  for(const proposal of priceSuggestions){
+   const product=await c.query('SELECT id,sale_price FROM products WHERE id=$1 AND active FOR UPDATE',[proposal.productId]);
+   if(!product.rowCount||Math.abs(Number(product.rows[0].sale_price)-Number(proposal.currentPrice))>0.001)
+    throw Object.assign(Error('Los precios cambiaron; genera una recomendación nueva'),{status:409});
+   const cost=await c.query('SELECT round(sum(r.quantity*i.unit_cost),2) current_cost FROM recipes r JOIN ingredients i ON i.id=r.ingredient_id WHERE r.product_id=$1',[proposal.productId]);
+   if(Math.abs(Number(cost.rows[0].current_cost)-Number(proposal.currentCost))>0.01)
+    throw Object.assign(Error('Los costos cambiaron; genera una recomendación nueva'),{status:409});
+   await c.query('UPDATE products SET sale_price=$2,base_cost=$3 WHERE id=$1',[proposal.productId,proposal.suggestedPrice,proposal.currentCost]);
+  }
+  const updated=await c.query('UPDATE recommendation_reviews SET status=$2,reviewed_by=$3,reviewed_at=now(),review_note=$4 WHERE id=$1 RETURNING id,status,reviewed_at,review_note',[req.params.id,decision,req.user.sub,note.trim()]);
+  await c.query('COMMIT');
+  res.json({ok:true,review:updated.rows[0],appliedPrices:priceSuggestions.map(proposal=>({productId:proposal.productId,price:proposal.suggestedPrice}))});
+ }catch(e){await c.query('ROLLBACK');throw e}finally{c.release()}
 }));
 app.get('/api/admin/recommendations/history',auth,roles('admin'),asyncRoute(async(req,res)=>{
  const r=await pool.query('SELECT id,created_at,payload,traditional,ai_text,status,reviewed_at,review_note FROM recommendation_reviews ORDER BY created_at DESC LIMIT 50');
