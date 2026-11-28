@@ -23,7 +23,13 @@ export const administrationRoutes: Routes = [
     loadComponent: () =>
       import('./pages/dashboard/dashboard-page.component').then((page) => page.DashboardPageComponent),
   },
-  sectionRoute('ventas', 'Ventas', 'Consulta los pedidos y las ventas del negocio.', 'chart'),
+  {
+    path: 'ventas',
+    canActivate: [roleGuard],
+    data: { roles: administratorRole, title: 'Ventas', icon: 'chart' },
+    loadComponent: () =>
+      import('../cashier/pages/orders/orders-page.component').then((page) => page.OrdersPageComponent),
+  },
   {
     path: 'inventario',
     canActivate: [roleGuard],
