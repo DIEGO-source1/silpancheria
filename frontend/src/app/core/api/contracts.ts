@@ -214,6 +214,12 @@ export interface ApiWasteRecord {
   reason: string;
 }
 
+export interface CreateWasteRequest {
+  ingredientId: string;
+  quantity: number;
+  reason: string;
+}
+
 export interface ApiError {
   error: string;
 }

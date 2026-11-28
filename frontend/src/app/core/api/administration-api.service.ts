@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ApiCostDetail, ApiDashboardSummary, ApiOfficialScenarioResponse, ApiRecommendationHistoryItem, ApiRecommendationsResponse, BeefDemoResponse, ReviewRecommendationRequest, ReviewRecommendationResponse, UpdateIngredientPriceRequest } from './contracts';
+import { ApiCostDetail, ApiDashboardSummary, ApiOfficialScenarioResponse, ApiRecommendationHistoryItem, ApiRecommendationsResponse, ApiWasteRecord, BeefDemoResponse, CreateWasteRequest, ReviewRecommendationRequest, ReviewRecommendationResponse, UpdateIngredientPriceRequest } from './contracts';
 
 @Injectable({ providedIn: 'root' })
 export class AdministrationApiService {
@@ -37,5 +37,13 @@ export class AdministrationApiService {
 
   recommendationHistory(): Observable<ApiRecommendationHistoryItem[]> {
     return this.http.get<ApiRecommendationHistoryItem[]>('/api/admin/recommendations/history');
+  }
+
+  wasteRecords(): Observable<ApiWasteRecord[]> {
+    return this.http.get<ApiWasteRecord[]>('/api/admin/waste');
+  }
+
+  registerWaste(request: CreateWasteRequest): Observable<{ ok: boolean }> {
+    return this.http.post<{ ok: boolean }>('/api/admin/waste', request);
   }
 }

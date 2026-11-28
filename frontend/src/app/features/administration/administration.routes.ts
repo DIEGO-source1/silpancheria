@@ -3,18 +3,6 @@ import { roleGuard } from '../../core/auth/role.guard';
 
 const administratorRole = ['administrador'] as const;
 
-function sectionRoute(path: string, title: string, description: string, icon: string) {
-  return {
-    path,
-    canActivate: [roleGuard],
-    data: { roles: administratorRole, title, description, icon },
-    loadComponent: () =>
-      import('../workspace/pages/workspace-section/workspace-section-page.component').then(
-        (page) => page.WorkspaceSectionPageComponent,
-      ),
-  };
-}
-
 export const administrationRoutes: Routes = [
   {
     path: '',
@@ -62,5 +50,11 @@ export const administrationRoutes: Routes = [
         (page) => page.RecommendationsPageComponent,
       ),
   },
-  sectionRoute('mermas', 'Mermas', 'Consulta las pérdidas de insumos registradas durante la operación.', 'waste'),
+  {
+    path: 'mermas',
+    canActivate: [roleGuard],
+    data: { roles: administratorRole, title: 'Mermas', icon: 'waste' },
+    loadComponent: () =>
+      import('./pages/waste/waste-page.component').then((page) => page.WastePageComponent),
+  },
 ];
