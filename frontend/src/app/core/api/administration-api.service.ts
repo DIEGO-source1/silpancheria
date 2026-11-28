@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ApiCostDetail, ApiDashboardSummary, ApiRecommendationHistoryItem, ApiRecommendationsResponse, BeefDemoResponse, ReviewRecommendationRequest, ReviewRecommendationResponse, UpdateIngredientPriceRequest } from './contracts';
+import { ApiCostDetail, ApiDashboardSummary, ApiOfficialScenarioResponse, ApiRecommendationHistoryItem, ApiRecommendationsResponse, BeefDemoResponse, ReviewRecommendationRequest, ReviewRecommendationResponse, UpdateIngredientPriceRequest } from './contracts';
 
 @Injectable({ providedIn: 'root' })
 export class AdministrationApiService {
@@ -9,6 +9,10 @@ export class AdministrationApiService {
 
   dashboard(): Observable<ApiDashboardSummary> {
     return this.http.get<ApiDashboardSummary>('/api/dashboard');
+  }
+
+  runOfficialScenario(): Observable<ApiOfficialScenarioResponse> {
+    return this.http.post<ApiOfficialScenarioResponse>('/api/demo/scenario', {});
   }
 
   costs(): Observable<ApiCostDetail[]> {

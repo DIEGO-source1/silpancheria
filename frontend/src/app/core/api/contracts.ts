@@ -132,6 +132,12 @@ export interface ApiDashboardSummary {
   costs: ApiProductCost[];
 }
 
+export interface ApiOfficialScenarioResponse {
+  ok: boolean;
+  orders: ApiOrder[];
+  officialStock: { beef: ApiNumber; orange: ApiNumber; soda: ApiNumber; containers: ApiNumber };
+}
+
 export interface UpdateIngredientPriceRequest {
   ingredientId: string;
   unitCost: number;

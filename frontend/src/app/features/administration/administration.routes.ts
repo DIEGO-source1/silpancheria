@@ -16,12 +16,13 @@ function sectionRoute(path: string, title: string, description: string, icon: st
 }
 
 export const administrationRoutes: Routes = [
-  sectionRoute(
-    '',
-    'Panel de administración',
-    'Revisa la operación, las existencias y los cambios que requieren atención.',
-    'chart',
-  ),
+  {
+    path: '',
+    canActivate: [roleGuard],
+    data: { roles: administratorRole, title: 'Panel de administración', icon: 'chart' },
+    loadComponent: () =>
+      import('./pages/dashboard/dashboard-page.component').then((page) => page.DashboardPageComponent),
+  },
   sectionRoute('ventas', 'Ventas', 'Consulta los pedidos y las ventas del negocio.', 'chart'),
   {
     path: 'inventario',
