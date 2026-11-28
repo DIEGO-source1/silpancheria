@@ -76,7 +76,11 @@ export interface CreateOrderResponse {
   order: ApiOrder;
   consumption: Record<string, number>;
   alerts: string[];
-  comandas: Record<ApiPreparationArea, ApiOrderItem[]>;
+  comandas: Record<ApiPreparationArea, Array<{
+    p: { id: string; name: string; area: ApiPreparationArea; category: 'Platos' | 'Bebidas'; sale_price: ApiNumber };
+    quantity: number;
+    unitCost: ApiNumber;
+  }>>;
 }
 
 export interface UpdateOrderStatusRequest {
