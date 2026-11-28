@@ -124,6 +124,11 @@ export interface ApiStockAlert {
   unit: ApiMeasurementUnit;
 }
 
+export interface AdjustStockResponse {
+  item: Pick<ApiInventoryItem, 'id' | 'name' | 'unit' | 'stock' | 'minimum_stock'>;
+  difference: number;
+}
+
 export interface ApiProductCost {
   id: string;
   name: string;
