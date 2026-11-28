@@ -1,3 +1,5 @@
+import type { ApiRole } from '../api/contracts';
+
 export type SessionRole = 'caja' | 'cocina_barra' | 'administrador';
 
 export interface DemoSession {
@@ -29,6 +31,16 @@ export const DEFAULT_ROUTE_BY_ROLE: Record<SessionRole, string> = {
   cocina_barra: '/app/cocina',
   administrador: '/app/administracion',
 };
+
+export const SESSION_ROLE_BY_API_ROLE: Record<ApiRole, SessionRole> = {
+  admin: 'administrador',
+  cashier: 'caja',
+  kitchen: 'cocina_barra',
+};
+
+export function mapApiRoleToSessionRole(role: ApiRole): SessionRole {
+  return SESSION_ROLE_BY_API_ROLE[role];
+}
 
 export function isSessionRole(value: unknown): value is SessionRole {
   return ROLE_OPTIONS.some((role) => role.id === value);
