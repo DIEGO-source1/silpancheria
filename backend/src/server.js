@@ -32,7 +32,13 @@ app.use((req,res,next)=>{
   next();
 });
 app.use('/api/auth',rateLimit({windowMs:15*60*1000,max:30,standardHeaders:true,legacyHeaders:false}));
-const asyncRoute=fn=>(req,res,next)=>Promise.resolve(fn(req,res,next)).catch(next);
+const asyncRoute=fn=>(req,res,next)=>Promise.resolve(fn(req,res,next)).catch(next); 
+app.get('/api/ping', (req, res) => {
+  res.status(200).json({
+    ok: true,
+    message: 'Vercel Function funcionando'
+  });
+});
 // Liveness check does not depend on PostgreSQL.
 app.get('/api/ping',(req,res)=>res.status(200).json({ok:true,message:'Vercel Function funcionando'}));
 // Readiness check: distinguish a reachable database from a schema not yet migrated.
