@@ -1,0 +1,13 @@
+:host { display: block; }
+.comandas-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1rem; }
+.comanda-card { padding: 1.25rem; }
+.comanda-head { display: flex; align-items: start; justify-content: space-between; gap: .6rem; }
+.comanda-kicker { margin: 0 0 .35rem; color: #8b978e; font-size: .65rem; font-weight: 750; letter-spacing: .08em; }
+.comanda-head h2 { margin: 0; font: 500 1.6rem Georgia, "Times New Roman", serif; letter-spacing: -.04em; }
+.comanda-items { display: grid; gap: .5rem; margin: 1.4rem 0; }
+.comanda-items > div { display: flex; align-items: center; gap: .7rem; padding: .55rem 0; border-bottom: 1px solid #edf0e9; }
+.comanda-items span { display: grid; width: 1.85rem; height: 1.85rem; flex: 0 0 auto; place-items: center; border-radius: .55rem; background: #eff4ec; color: #466d4e; font-size: .75rem; font-weight: 800; }
+.comanda-items strong { font-size: .84rem; }
+.comanda-actions { display: flex; align-items: center; min-height: 42px; }
+.ready-note { color: #5b8064; font-size: .75rem; font-weight: 650; }
+@media (max-width: 940px) { .comandas-grid { grid-template-columns: 1fr; } }

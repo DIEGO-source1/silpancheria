@@ -12,10 +12,11 @@ export const serviceRoutes: Routes = [
       title: 'Comandas de cocina',
       description: 'Revisa los platos pendientes y actualiza su avance de preparación.',
       icon: 'chef',
+      area: 'Cocina',
     },
     loadComponent: () =>
-      import('../workspace/pages/workspace-section/workspace-section-page.component').then(
-        (page) => page.WorkspaceSectionPageComponent,
+      import('./pages/comandas/comandas-page.component').then(
+        (page) => page.ComandasPageComponent,
       ),
   },
   {
@@ -26,10 +27,11 @@ export const serviceRoutes: Routes = [
       title: 'Comandas de barra',
       description: 'Revisa las bebidas pendientes y actualiza su estado hasta que estén listas.',
       icon: 'cup',
+      area: 'Barra',
     },
     loadComponent: () =>
-      import('../workspace/pages/workspace-section/workspace-section-page.component').then(
-        (page) => page.WorkspaceSectionPageComponent,
+      import('./pages/comandas/comandas-page.component').then(
+        (page) => page.ComandasPageComponent,
       ),
   },
 ];
