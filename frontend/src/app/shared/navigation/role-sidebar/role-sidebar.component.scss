@@ -1,0 +1,26 @@
+:host { display: block; width: 258px; flex: 0 0 258px; }
+.sidebar { position: sticky; top: 0; display: flex; height: calc(100dvh - 76px); min-height: 540px; flex-direction: column; padding: 1.4rem 1rem 1rem; border-right: 1px solid var(--color-line); background: #fbfaf6; }
+.sidebar-profile { display: grid; gap: .65rem; padding: 0 .55rem 1.35rem; border-bottom: 1px solid var(--color-line); }
+.sidebar-label, .nav-group h2 { color: #8c978e; font-size: .6rem; font-weight: 750; letter-spacing: .11em; text-transform: uppercase; }
+.profile-chip { display: inline-flex; width: fit-content; align-items: center; gap: .45rem; padding: .42rem .65rem; border: 1px solid #e1e7de; border-radius: 999px; background: #f3f6f0; color: var(--color-forest); font-size: .69rem; font-weight: 700; }
+.profile-chip > span { width: .4rem; height: .4rem; border-radius: 50%; background: var(--color-forest); }
+.sidebar-nav { display: grid; align-content: start; gap: 1.65rem; overflow-y: auto; padding-block: 1.35rem; }
+.nav-group { display: grid; gap: .3rem; }
+.nav-group h2 { margin: 0 .65rem .35rem; }
+.nav-link { display: flex; min-height: 44px; align-items: center; gap: .72rem; padding: 0 .7rem; border-radius: .8rem; color: #68756c; font-size: .79rem; font-weight: 560; text-decoration: none; transition: background 140ms, color 140ms, transform 140ms; }
+.nav-link app-icon { width: 1.1rem; height: 1.1rem; color: #839087; }
+.nav-link:hover { transform: translateX(2px); background: #f0f3ec; color: var(--color-forest); }
+.nav-link.is-active { background: #e9efe8; color: var(--color-forest-dark); font-weight: 700; }
+.nav-link.is-active app-icon { color: var(--color-forest); }
+.sidebar-footer { display: flex; align-items: center; gap: .65rem; margin-top: auto; padding: 1rem .5rem .25rem; border-top: 1px solid var(--color-line); }
+.footer-mark { display: grid; width: 2rem; height: 2rem; place-items: center; border-radius: .65rem; background: #e9efe8; color: var(--color-forest); }
+.footer-mark app-icon { width: 1rem; height: 1rem; }
+.sidebar-footer > span:last-child { display: grid; gap: .16rem; }
+.sidebar-footer strong { font-size: .72rem; }
+.sidebar-footer small { color: #879189; font-size: .6rem; }
+@media (max-width: 780px) {
+  :host { position: fixed; z-index: 30; top: 68px; bottom: 0; left: 0; width: 276px; transform: translateX(-102%); transition: transform 180ms ease; }
+  :host(.is-open) { transform: translateX(0); }
+  .sidebar { height: calc(100dvh - 68px); min-height: 0; box-shadow: 16px 12px 32px rgb(38 52 47 / 12%); }
+}
+@media (prefers-reduced-motion: reduce) { :host, .nav-link { transition: none; } }
