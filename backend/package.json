@@ -10,10 +10,10 @@
     "seed": "node scripts/seed.js",
     "test": "node --test tests/domain.test.js",
     "admin:create": "node scripts/create-admin.js",
-    "check": "node --check src/server.js && node --check src/auth.js && node --check api/index.js"
+    "check": "node --check src/server.js && node --check src/auth.js && node --check src/db.js && node --check api/index.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": "22.x"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
@@ -25,7 +25,9 @@
     "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.2",
     "pg": "^8.13.1",
-    "serverless-http": "^3.2.0"
+    "serverless-http": "^3.2.0",
+    "@neondatabase/serverless": "^1.0.2",
+    "ws": "^8.18.0"
   },
   "devDependencies": {}
 }

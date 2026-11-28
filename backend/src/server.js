@@ -17,10 +17,32 @@ app.get('/',(req,res)=>res.json({
   docs:'Consulta backend/README.md para ver los endpoints disponibles.'
 }));
 // Vercel rewrite: /api/:path* -> /api/index?path=:path*
-app.use((req,res,next)=>{const forwarded=req.query.path;if(typeof forwarded==='string'&&forwarded){req.url='/api/'+forwarded.replace(/^\/+/, '');}next();});
+// Also supports direct invocation of /api/index?path=health.
+app.use((req,res,next)=>{
+  let forwarded = req.query && req.query.path;
+  if (Array.isArray(forwarded)) forwarded = forwarded[0];
+  if (!forwarded && req.url) {
+    try { forwarded = new URL(req.url, 'http://localhost').searchParams.get('path'); } catch (_) {}
+  }
+  if (typeof forwarded === 'string' && forwarded) {
+    const clean = decodeURIComponent(forwarded).replace(/^\/+/, '').replace(/\?.*$/, '');
+    req.url = '/api/' + clean;
+  }
+  next();
+});
 app.use('/api/auth',rateLimit({windowMs:15*60*1000,max:30,standardHeaders:true,legacyHeaders:false}));
 const asyncRoute=fn=>(req,res,next)=>Promise.resolve(fn(req,res,next)).catch(next);
-app.get('/api/health',asyncRoute(async(req,res)=>{const q=await pool.query('SELECT count(*)::int AS products FROM products');res.json({ok:true,db:'connected',products:q.rows[0].products})}));
+// Liveness check does not depend on PostgreSQL.
+app.get('/api/ping',(req,res)=>res.status(200).json({ok:true,message:'Vercel Function funcionando'}));
+// Readiness check: distinguish a reachable database from a schema not yet migrated.
+app.get('/api/health',asyncRoute(async(req,res)=>{
+  const connection = await pool.query('SELECT 1 AS ok, to_regclass(\'public.products\') AS products_table');
+  if (!connection.rows[0].products_table) {
+    return res.status(200).json({ok:true,db:'connected',schema:'missing',products:0,message:'Conexión Neon correcta. Ejecuta npm run migrate y npm run seed.'});
+  }
+  const q=await pool.query('SELECT count(*)::int AS products FROM products');
+  res.json({ok:true,db:'connected',schema:'ready',products:q.rows[0].products});
+}));
 app.post('/api/auth/login',asyncRoute(async(req,res)=>res.json(await login(pool,req.body.email||'',req.body.password||''))));
 app.post('/api/auth/register',asyncRoute(async(req,res)=>{const {name,email,password}=req.body;if(!name||!email||!password||password.length<12)return res.status(400).json({error:'Nombre, correo y contraseña de al menos 12 caracteres requeridos'});const hash=await bcrypt.hash(password,12);const r=await pool.query("INSERT INTO app_users(name,email,password_hash,role) VALUES($1,lower($2),$3,'cashier') RETURNING id,name,email,role",[name,email,hash]);res.status(201).json({user:r.rows[0]})}));
 app.get('/api/me',auth,asyncRoute(async(req,res)=>{const r=await pool.query('SELECT id,name,email,role FROM app_users WHERE id=$1',[req.user.sub]);res.json({user:r.rows[0]})}));

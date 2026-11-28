@@ -7,7 +7,7 @@ Backend independiente para Silpanchería El Valle (Hackathon Cochabamba 2026).
 ## Stack
 - Node.js 20+
 - Express 4
-- PostgreSQL / Neon
+- PostgreSQL / Neon (Neon serverless Pool en Vercel; pg local)
 - JWT + bcrypt
 - Gemini API opcional
 - Vercel Functions (un único entrypoint `api/index.js`)
@@ -40,7 +40,7 @@ Backend independiente para Silpanchería El Valle (Hackathon Cochabamba 2026).
 - Build Command: vacío o `npm run check`.
 - Output Directory: vacío.
 - Instala dependencias con `npm install`.
-- Configura las variables de `.env.example` en Vercel (Production y Preview según corresponda).
+- Configura las variables de `.env.example` en Vercel (Production y Preview según corresponda). `DATABASE_URL` debe ser la cadena pooled de Neon. Tras cambiar cualquier variable, crea un nuevo deployment.
 - Despliega. El entrypoint serverless único es `api/index.js`; `vercel.json` reescribe `/api/:path*` hacia esa función.
 - Ejecuta migración y seed una sola vez desde un entorno local seguro apuntando a la Neon nueva. No ejecutes seed sobre una base con operaciones reales: el seed no sobrescribe stock existente, pero actualiza datos de catálogo.
 
@@ -64,7 +64,8 @@ Registro público crea cuentas `cashier`; el administrador puede crear usuarios 
 7. El administrador revisa: `PATCH /api/admin/recommendations/:id/review` con `{"decision":"Aprobada"}` o `{"decision":"Descartada","note":"..."}`.
 
 ## Endpoints
-- `GET /api/health`
+- `GET /api/ping` (liveness, no requiere base de datos)
+- `GET /api/health` (comprueba Neon y si el esquema ya fue migrado)
 - `POST /api/auth/login`
 - `POST /api/auth/register`
 - `GET /api/me`
