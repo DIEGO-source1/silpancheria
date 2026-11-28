@@ -1,4 +1,5 @@
 require('dotenv').config();
+const {randomUUID}=require('node:crypto');
 const express=require('express'),cors=require('cors'),helmet=require('helmet'),rateLimit=require('express-rate-limit'),bcrypt=require('bcryptjs');
 const {GoogleGenerativeAI}=require('@google/generative-ai');
 const {pool}=require('./db'),{auth,roles,login}=require('./auth');
@@ -74,6 +75,73 @@ app.patch('/api/admin/users/:id/active',auth,roles('admin'),asyncRoute(async(req
 app.post('/api/admin/prices/beef-demo',auth,roles('admin'),asyncRoute(async(req,res)=>{const c=await pool.connect();try{await c.query('BEGIN');await c.query("UPDATE ingredients SET unit_cost=.056 WHERE id='INS-01'");await c.query("INSERT INTO price_history(id,ingredient_id,supplier_id,recorded_at,unit_cost,note) VALUES($1,'INS-01','PROV-01',current_date,.056,'Caso oficial Hackathon: 56 Bs/kg')",['PH-DEMO-'+Date.now()]);await c.query('COMMIT');const costs=await pool.query('SELECT p.id,p.name,p.sale_price,round(sum(r.quantity*i.unit_cost),2) cost,round((p.sale_price-sum(r.quantity*i.unit_cost))/p.sale_price*100,1) margin FROM products p JOIN recipes r ON r.product_id=p.id JOIN ingredients i ON i.id=r.ingredient_id GROUP BY p.id ORDER BY p.id');res.json({ok:true,costs:costs.rows})}catch(e){await c.query('ROLLBACK');throw e}finally{c.release()}}));
 
 app.get('/api/products',asyncRoute(async(req,res)=>{const r=await pool.query('SELECT id,name,category,area,sale_price AS price FROM products WHERE active ORDER BY id');res.json(r.rows)}));
+const validSalePrice=value=>{const price=Number(value);return Number.isFinite(price)&&price>0&&price<=99999999&&Math.abs(price*100-Math.round(price*100))<1e-6?price:null};
+async function validatedRecipe(c,recipe){
+ if(!Array.isArray(recipe)||recipe.length<1||recipe.length>30)throw Object.assign(Error('La receta debe tener entre 1 y 30 insumos'),{status:400});
+ const ids=new Set();
+ for(const line of recipe){
+  const quantity=Number(line?.quantity);
+  if(typeof line?.ingredientId!=='string'||!line.ingredientId||ids.has(line.ingredientId)||!Number.isFinite(quantity)||quantity<=0||quantity>1000000||Math.abs(quantity*1000-Math.round(quantity*1000))>1e-6)
+   throw Object.assign(Error('Cada insumo debe ser único y tener una cantidad positiva de hasta tres decimales'),{status:400});
+  ids.add(line.ingredientId);
+ }
+ const ingredients=(await c.query('SELECT id,unit,unit_cost FROM ingredients WHERE id=ANY($1::text[]) FOR SHARE',[...ids])).rows;
+ if(ingredients.length!==ids.size)throw Object.assign(Error('La receta contiene un insumo no registrado'),{status:400});
+ return recipe.map(line=>{
+  const ingredient=ingredients.find(i=>i.id===line.ingredientId);
+  const quantity=Number(line.quantity);
+  if(ingredient.unit==='unid'&&!Number.isInteger(quantity))throw Object.assign(Error('Los insumos en unidades requieren cantidades enteras'),{status:400});
+  return {ingredientId:line.ingredientId,quantity,unitCost:Number(ingredient.unit_cost)};
+ });
+}
+app.get('/api/admin/products',auth,roles('admin'),asyncRoute(async(req,res)=>{
+ const products=(await pool.query('SELECT id,name,category,area,sale_price,base_cost FROM products WHERE active ORDER BY name')).rows;
+ const lines=(await pool.query('SELECT r.product_id,r.ingredient_id,r.quantity,i.name ingredient_name,i.unit,i.unit_cost FROM recipes r JOIN ingredients i ON i.id=r.ingredient_id JOIN products p ON p.id=r.product_id WHERE p.active ORDER BY i.name')).rows;
+ res.json(products.map(product=>{
+  const recipe=lines.filter(line=>line.product_id===product.id).map(line=>({ingredientId:line.ingredient_id,name:line.ingredient_name,unit:line.unit,quantity:Number(line.quantity),unitCost:Number(line.unit_cost)}));
+  return {id:product.id,name:product.name,category:product.category,area:product.area,salePrice:Number(product.sale_price),currentCost:Number(recipe.reduce((total,line)=>total+line.quantity*line.unitCost,0).toFixed(2)),recipe};
+ }));
+}));
+app.post('/api/admin/products',auth,roles('admin'),asyncRoute(async(req,res)=>{
+ const {name,category,recipe}=req.body||{};
+ const salePrice=validSalePrice(req.body?.salePrice);
+ if(typeof name!=='string'||!name.trim()||name.trim().length>120||!['Platos','Bebidas'].includes(category)||salePrice===null)
+  return res.status(400).json({error:'Indica nombre, categoría y precio de venta válido'});
+ const c=await pool.connect();
+ try{
+  await c.query('BEGIN');
+  const lines=await validatedRecipe(c,recipe);
+  const baseCost=Number(lines.reduce((total,line)=>total+line.quantity*line.unitCost,0).toFixed(2));
+  const id=`PROD-${randomUUID().slice(0,8).toUpperCase()}`;
+  const area=category==='Platos'?'Cocina':'Barra';
+  await c.query('INSERT INTO products(id,name,category,area,sale_price,base_cost) VALUES($1,$2,$3,$4,$5,$6)',[id,name.trim(),category,area,salePrice,baseCost]);
+  for(const line of lines)await c.query('INSERT INTO recipes(product_id,ingredient_id,quantity) VALUES($1,$2,$3)',[id,line.ingredientId,line.quantity]);
+  await c.query('COMMIT');
+  res.status(201).json({product:{id,name:name.trim(),category,area,price:salePrice,baseCost},recipe:lines});
+ }catch(e){await c.query('ROLLBACK');throw e}finally{c.release()}
+}));
+app.patch('/api/admin/products/:id/price',auth,roles('admin'),asyncRoute(async(req,res)=>{
+ const salePrice=validSalePrice(req.body?.salePrice);
+ if(salePrice===null)return res.status(400).json({error:'Indica un precio de venta positivo con hasta dos decimales'});
+ const updated=await pool.query('UPDATE products SET sale_price=$2 WHERE id=$1 AND active RETURNING id,name,category,area,sale_price AS price',[req.params.id,salePrice]);
+ if(!updated.rowCount)return res.status(404).json({error:'Producto no encontrado'});
+ res.json({product:updated.rows[0]});
+}));
+app.patch('/api/admin/products/:id/recipe',auth,roles('admin'),asyncRoute(async(req,res)=>{
+ const c=await pool.connect();
+ try{
+  await c.query('BEGIN');
+  const product=await c.query('SELECT id FROM products WHERE id=$1 AND active FOR UPDATE',[req.params.id]);
+  if(!product.rowCount)throw Object.assign(Error('Producto no encontrado'),{status:404});
+  const lines=await validatedRecipe(c,req.body?.recipe);
+  await c.query('DELETE FROM recipes WHERE product_id=$1',[req.params.id]);
+  for(const line of lines)await c.query('INSERT INTO recipes(product_id,ingredient_id,quantity) VALUES($1,$2,$3)',[req.params.id,line.ingredientId,line.quantity]);
+  const baseCost=Number(lines.reduce((total,line)=>total+line.quantity*line.unitCost,0).toFixed(2));
+  await c.query('UPDATE products SET base_cost=$2 WHERE id=$1',[req.params.id,baseCost]);
+  await c.query('COMMIT');
+  res.json({ok:true,productId:req.params.id,recipe:lines,currentCost:baseCost});
+ }catch(e){await c.query('ROLLBACK');throw e}finally{c.release()}
+}));
 app.get('/api/inventory',auth,roles('admin','kitchen'),asyncRoute(async(req,res)=>{const r=await pool.query('SELECT i.*,s.name supplier_name FROM ingredients i LEFT JOIN suppliers s ON s.id=i.supplier_id ORDER BY i.id');res.json(r.rows)}));
 app.patch('/api/admin/inventory/:id/stock',auth,roles('admin'),asyncRoute(async(req,res)=>{
  const stock=Number(req.body?.stock);
