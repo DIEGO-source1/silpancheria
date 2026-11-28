@@ -89,10 +89,10 @@ app.patch('/api/orders/:id/status',auth,roles('admin','kitchen'),asyncRoute(asyn
 }));
 app.post('/api/admin/prices',auth,roles('admin'),asyncRoute(async(req,res)=>{const {ingredientId,unitCost,note='Actualización administrativa'}=req.body;if(!ingredientId||!Number.isFinite(Number(unitCost))||Number(unitCost)<=0)return res.status(400).json({error:'Precio inválido'});const c=await pool.connect();try{await c.query('BEGIN');const r=await c.query('UPDATE ingredients SET unit_cost=$2 WHERE id=$1 RETURNING supplier_id',[ingredientId,unitCost]);if(!r.rowCount)throw Object.assign(Error('Insumo no encontrado'),{status:404});await c.query('INSERT INTO price_history(id,ingredient_id,supplier_id,recorded_at,unit_cost,note) VALUES($1,$2,$3,current_date,$4,$5)',[`PH-${Date.now()}`,ingredientId,r.rows[0].supplier_id,unitCost,note]);await c.query('COMMIT');res.json({ok:true})}catch(e){await c.query('ROLLBACK');throw e}finally{c.release()}}));
 app.get('/api/admin/prices/history',auth,roles('admin'),asyncRoute(async(req,res)=>{
- const rows=await pool.query(`SELECT ph.id,ph.ingredient_id,i.name ingredient_name,i.unit,ph.unit_cost,ph.recorded_at,ph.note,s.name supplier_name
+ const rows=await pool.query(`SELECT ph.id,ph.ingredient_id,i.name ingredient_name,i.unit,ph.unit_cost,ph.recorded_at,ph.created_at,ph.note,s.name supplier_name
    FROM price_history ph JOIN ingredients i ON i.id=ph.ingredient_id
    LEFT JOIN suppliers s ON s.id=ph.supplier_id
-   ORDER BY ph.recorded_at DESC,ph.id DESC LIMIT 100`);
+   ORDER BY ph.created_at DESC,ph.id DESC LIMIT 100`);
  res.json(rows.rows);
 }));
 app.get('/api/admin/waste',auth,roles('admin'),asyncRoute(async(req,res)=>res.json((await pool.query('SELECT w.*,i.name ingredient_name FROM waste w JOIN ingredients i ON i.id=w.ingredient_id ORDER BY recorded_at DESC')).rows)));

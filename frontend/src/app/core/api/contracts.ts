@@ -168,6 +168,7 @@ export interface ApiPriceHistoryRecord {
   unit: ApiMeasurementUnit;
   unit_cost: ApiNumber;
   recorded_at: string;
+  created_at: string;
   note: string | null;
 }
 

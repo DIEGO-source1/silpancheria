@@ -46,7 +46,7 @@ import { SessionStore } from '../../../../core/auth/session.store';
         </div>
         <section class="op-panel history-card" aria-labelledby="price-history-title"><div class="history-head"><div><p class="op-eyebrow">REGISTRO PERSISTENTE</p><h2 id="price-history-title">Historial de cambios</h2></div><span>{{ priceHistory().length }} registros recientes</span></div>
           @if (!priceHistory().length) { <div class="op-empty">Todavía no hay cambios de precio registrados.</div> }
-          @else { <div class="op-table-wrap"><table class="op-table"><thead><tr><th>Fecha</th><th>Insumo</th><th>Proveedor</th><th>Precio registrado</th><th>Nota</th></tr></thead><tbody>@for (record of priceHistory(); track record.id) { <tr><td>{{ displayDate(record.recorded_at) }}</td><td>{{ record.ingredient_name }}</td><td>{{ record.supplier_name || '—' }}</td><td>{{ money(displayHistoryPrice(record)) }}/{{ priceUnit(record.unit) }}</td><td>{{ record.note || '—' }}</td></tr> }</tbody></table></div> }
+          @else { <div class="op-table-wrap"><table class="op-table"><thead><tr><th>Fecha</th><th>Insumo</th><th>Proveedor</th><th>Precio registrado</th><th>Nota</th></tr></thead><tbody>@for (record of priceHistory(); track record.id) { <tr><td>{{ displayDate(record.created_at) }}</td><td>{{ record.ingredient_name }}</td><td>{{ record.supplier_name || '—' }}</td><td>{{ money(displayHistoryPrice(record)) }}/{{ priceUnit(record.unit) }}</td><td>{{ record.note || '—' }}</td></tr> }</tbody></table></div> }
         </section>
       }
     </section>
@@ -87,8 +87,8 @@ export class PricesPageComponent implements OnInit {
   displayHistoryPrice(item: ApiPriceHistoryRecord): number { return asNumber(item.unit_cost) * this.factor(item.unit); }
 
   displayDate(value: string): string {
-    const parts = value.slice(0, 10).split('-');
-    return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : value;
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleString('es-BO', { dateStyle: 'short', timeStyle: 'short' });
   }
 
   selectIngredient(id: string): void {
