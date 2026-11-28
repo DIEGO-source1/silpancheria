@@ -1,0 +1,31 @@
+import { Routes } from '@angular/router';
+import { roleGuard } from '../../core/auth/role.guard';
+
+const administratorRole = ['administrador'] as const;
+
+function sectionRoute(path: string, title: string, description: string, icon: string) {
+  return {
+    path,
+    canActivate: [roleGuard],
+    data: { roles: administratorRole, title, description, icon },
+    loadComponent: () =>
+      import('../workspace/pages/workspace-section/workspace-section-page.component').then(
+        (page) => page.WorkspaceSectionPageComponent,
+      ),
+  };
+}
+
+export const administrationRoutes: Routes = [
+  sectionRoute(
+    '',
+    'Panel de administración',
+    'Revisa la operación, las existencias y los cambios que requieren atención.',
+    'chart',
+  ),
+  sectionRoute('ventas', 'Ventas', 'Consulta los pedidos y las ventas del negocio.', 'chart'),
+  sectionRoute('inventario', 'Inventario', 'Revisa las existencias actuales y sus niveles mínimos.', 'package'),
+  sectionRoute('precios', 'Proveedores y precios', 'Registra y consulta las variaciones en el costo de los insumos.', 'price'),
+  sectionRoute('margenes', 'Costos y márgenes', 'Compara el costo actualizado de las recetas con el precio de venta.', 'chart'),
+  sectionRoute('recomendaciones', 'Recomendaciones IA', 'Revisa sugerencias generadas a partir de los datos del negocio.', 'sparkles'),
+  sectionRoute('mermas', 'Mermas', 'Consulta las pérdidas de insumos registradas durante la operación.', 'waste'),
+];
