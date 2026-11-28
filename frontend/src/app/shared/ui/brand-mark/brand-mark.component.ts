@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { IconComponent } from '../icon/icon.component';
 
 @Component({
   selector: 'app-brand-mark',
   standalone: true,
+  host: { '[class.is-compact]': 'compact' },
   imports: [IconComponent],
   template: `
     <span class="brand-icon" aria-hidden="true"><app-icon name="store" /></span>
@@ -14,6 +15,8 @@ import { IconComponent } from '../icon/icon.component';
   `,
   styles: `
     :host { display: inline-flex; align-items: center; gap: .72rem; color: inherit; }
+    :host(.is-compact) .brand-icon { width: 2.35rem; height: 2.35rem; }
+    :host(.is-compact) .brand-copy { display: none; }
     .brand-icon {
       display: grid;
       width: 2.65rem;
@@ -29,4 +32,6 @@ import { IconComponent } from '../icon/icon.component';
     small { color: var(--color-muted); font-size: .67rem; letter-spacing: .015em; }
   `,
 })
-export class BrandMarkComponent {}
+export class BrandMarkComponent {
+  @Input() compact = false;
+}
