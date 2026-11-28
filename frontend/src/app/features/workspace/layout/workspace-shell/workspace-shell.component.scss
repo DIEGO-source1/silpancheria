@@ -1,0 +1,10 @@
+:host { display: block; min-height: 100dvh; }
+.workspace-shell { min-height: 100dvh; background: var(--color-paper); }
+.workspace-region { display: grid; min-height: calc(100dvh - 76px); grid-template-columns: 258px minmax(0, 1fr); }
+.workspace-main { min-width: 0; padding: 2rem clamp(1.25rem, 3.5vw, 3.5rem) 3rem; }
+.sidebar-backdrop { display: none; }
+@media (max-width: 780px) {
+  .workspace-region { display: block; min-height: calc(100dvh - 68px); }
+  .workspace-main { padding: 1.4rem 1rem 2.5rem; }
+  .sidebar-backdrop { position: fixed; z-index: 20; inset: 68px 0 0; display: block; border: 0; background: rgb(29 41 34 / 28%); cursor: pointer; }
+}
