@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ApiCostDetail, ApiDashboardSummary, ApiOfficialScenarioResponse, ApiRecommendationHistoryItem, ApiRecommendationsResponse, ApiWasteRecord, BeefDemoResponse, CreateWasteRequest, ReviewRecommendationRequest, ReviewRecommendationResponse, UpdateIngredientPriceRequest } from './contracts';
+import { ApiCostDetail, ApiDashboardSummary, ApiOfficialScenarioResponse, ApiRecommendationHistoryItem, ApiRecommendationsResponse, ApiTeamUser, ApiUser, ApiWasteRecord, BeefDemoResponse, CreateTeamUserRequest, CreateWasteRequest, ReviewRecommendationRequest, ReviewRecommendationResponse, UpdateIngredientPriceRequest } from './contracts';
 
 @Injectable({ providedIn: 'root' })
 export class AdministrationApiService {
@@ -45,5 +45,17 @@ export class AdministrationApiService {
 
   registerWaste(request: CreateWasteRequest): Observable<{ ok: boolean }> {
     return this.http.post<{ ok: boolean }>('/api/admin/waste', request);
+  }
+
+  teamUsers(): Observable<ApiTeamUser[]> {
+    return this.http.get<ApiTeamUser[]>('/api/admin/users');
+  }
+
+  createTeamUser(request: CreateTeamUserRequest): Observable<{ user: ApiUser }> {
+    return this.http.post<{ user: ApiUser }>('/api/admin/users', request);
+  }
+
+  setTeamUserActive(id: string | number, active: boolean): Observable<ApiTeamUser> {
+    return this.http.patch<ApiTeamUser>(`/api/admin/users/${encodeURIComponent(String(id))}/active`, { active });
   }
 }

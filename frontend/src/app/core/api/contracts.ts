@@ -12,6 +12,18 @@ export interface ApiUser {
   role: ApiRole;
 }
 
+export interface ApiTeamUser extends ApiUser {
+  active: boolean;
+  created_at: string;
+}
+
+export interface CreateTeamUserRequest {
+  name: string;
+  email: string;
+  password: string;
+  role: 'cashier' | 'kitchen';
+}
+
 export interface LoginRequest {
   email: string;
   password: string;

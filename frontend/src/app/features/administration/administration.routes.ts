@@ -57,4 +57,11 @@ export const administrationRoutes: Routes = [
     loadComponent: () =>
       import('./pages/waste/waste-page.component').then((page) => page.WastePageComponent),
   },
+  {
+    path: 'equipo',
+    canActivate: [roleGuard],
+    data: { roles: administratorRole, title: 'Equipo', icon: 'users' },
+    loadComponent: () =>
+      import('./pages/team/team-page.component').then((page) => page.TeamPageComponent),
+  },
 ];

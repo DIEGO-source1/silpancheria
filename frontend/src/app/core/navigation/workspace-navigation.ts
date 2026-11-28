@@ -30,4 +30,5 @@ export const WORKSPACE_NAVIGATION: readonly WorkspaceNavigationItem[] = [
   { label: 'Costos y márgenes', path: '/app/administracion/margenes', icon: 'chart', group: 'Control del negocio', roles: ADMIN_ROLE },
   { label: 'Recomendaciones IA', path: '/app/administracion/recomendaciones', icon: 'sparkles', group: 'Control del negocio', roles: ADMIN_ROLE },
   { label: 'Mermas', path: '/app/administracion/mermas', icon: 'waste', group: 'Control del negocio', roles: ADMIN_ROLE },
+  { label: 'Equipo', path: '/app/administracion/equipo', icon: 'users', group: 'Control del negocio', roles: ADMIN_ROLE },
 ];

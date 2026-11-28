@@ -13,6 +13,7 @@ export type IconName =
   | 'price'
   | 'sparkles'
   | 'store'
+  | 'users'
   | 'waste';
 
 const ICON_PATHS: Record<IconName, readonly string[]> = {
@@ -41,6 +42,7 @@ const ICON_PATHS: Record<IconName, readonly string[]> = {
     'm19 14 1.2 2.8L23 18l-2.8 1.2L19 22l-1.2-2.8L15 18l2.8-1.2L19 14Z',
   ],
   store: ['M3 10h18', 'm5 10 1-6h12l1 6', 'M5 10v10h14V10', 'M9 20v-6h6v6'],
+  users: ['M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2', 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8', 'M22 21v-2a4 4 0 0 0-3-3.87', 'M16 3.13a4 4 0 0 1 0 7.75'],
   waste: ['M3 6h18', 'M8 6V4h8v2', 'm19 6-1 14H6L5 6', 'M10 11v5', 'M14 11v5'],
 };
 
