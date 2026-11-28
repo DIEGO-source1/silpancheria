@@ -1,40 +1,53 @@
-# Contrato propuesto entre frontend y backend
+# Contrato frontend/backend
 
-Este documento sirve para coordinar la integración. Describe lo que la interfaz necesita consumir; **no implementa endpoints ni lógica de negocio**. Acordar rutas, nombres y autenticación con quien desarrolla el backend antes de conectarlos.
+Este documento describe cómo el frontend Angular consume la API que ya está en `backend/`. No agrega ni modifica endpoints, persistencia ni reglas de negocio. Las rutas y nombres siguientes se basan en `backend/README.md` y `backend/src/server.js` de la rama actual.
 
 ## Reglas de integración
 
-- La API es responsable de validar pedidos, sumar precios, descontar recetas y envases, actualizar existencias, emitir alertas y recalcular costos y márgenes.
-- El frontend envía datos de entrada y presenta la respuesta del servidor; no vuelve a calcular esos valores como fuente oficial.
-- Los identificadores de producto e insumo corresponden al paquete del reto (`PROD-01` a `PROD-05`, `INS-01` a `INS-13`).
-- Cantidades se devuelven con su unidad normalizada: gramos (`g`), mililitros (`ml`) o unidades (`unid`). Los importes son bolivianos (`Bs`).
-- La selección de perfil existente en el frontend es solo una vista de demostración. No equivale a autenticación ni autoriza operaciones del backend.
+- La API valida pedidos, calcula totales, descuenta recetas y envases, verifica existencias y calcula costos. El frontend presenta las respuestas sin repetir esos cálculos como fuente oficial.
+- Los IDs siguen el paquete de datos (`PROD-01`–`PROD-05`, `INS-01`–`INS-13`). Los importes están en Bs; los precios de insumo recibidos en `unitCost` ya deben estar normalizados a la unidad de receta.
+- El backend usa roles `admin`, `cashier` y `kitchen`. El mapeo visual es `admin → administrador`, `cashier → caja`, `kitchen → cocina_barra`. En el perfil operativo, el frontend separa Cocina y Barra leyendo el campo `area` de las líneas del pedido.
+- El selector local que existe hoy es únicamente navegación de demo; no autentica ni concede permisos en la API. Las operaciones protegidas requieren un token real.
 
-## Recursos que requiere la interfaz
+## Endpoints existentes
 
-| Uso en frontend | Operación propuesta | Respuesta mínima |
+| Uso frontend | Endpoint actual | Acceso y respuesta relevante |
 |---|---|---|
-| Catálogo de caja | `GET /api/v1/products` | productos, precio, área y disponibilidad |
-| Registrar pedido | `POST /api/v1/orders` | pedido guardado, total, estado, comandas y saldo de inventario |
-| Ver comandas | `GET /api/v1/orders?area=cocina\|barra` | pedidos y líneas pendientes del área |
-| Cambiar comanda | `PATCH /api/v1/orders/{id}/status` | nuevo estado y hora de actualización |
-| Ver inventario | `GET /api/v1/inventory` | cantidad actual, unidad, mínimo y alerta |
-| Actualizar precio | `POST /api/v1/ingredients/{id}/prices` | nuevo precio normalizado e impacto en costos |
-| Panel de gestión | `GET /api/v1/admin/summary` | ventas y alertas agregadas |
-| Costos y márgenes | `GET /api/v1/admin/margins` | precio de venta, costo vigente y margen por producto |
-| Recomendaciones IA | `GET /api/v1/admin/recommendations` | recomendación, evidencia, comparación tradicional y estado de revisión |
-| Revisar recomendación | `PATCH /api/v1/admin/recommendations/{id}` | decisión del administrador guardada |
-| Reiniciar demo | `POST /api/v1/demo/reset` | confirmación del estado inicial del escenario |
+| Salud de API | `GET /api/health` | Público; `{ ok, db, products }` |
+| Catálogo | `GET /api/products` | Público; `id`, `name`, `category`, `area`, `price` |
+| Iniciar sesión | `POST /api/auth/login` | Público; `{ token, user: { id, name, email, role } }` |
+| Usuario de sesión | `GET /api/me` | Bearer token; `{ user: { id, name, email, role } }` |
+| Recetas | `GET /api/recipes` | Público; filas con producto, insumo, cantidad, unidad, costo y subtotal |
+| Crear pedido | `POST /api/orders` | `admin` o `cashier`; devuelve `{ order, consumption, alerts }` |
+| Consultar pedidos | `GET /api/orders` | `admin`, `cashier` o `kitchen`; pedidos con líneas `items` y área |
+| Comandas activas | `GET /api/kitchen/orders` | `admin` o `kitchen`; el frontend separa líneas por `area` |
+| Avanzar estado | `PATCH /api/orders/{id}/status` | `admin` o `kitchen`; recibe `{ status }` |
+| Existencias | `GET /api/inventory` | `admin` o `kitchen`; filas con `stock`, `minimum_stock`, `unit` |
+| Alertas de stock | `GET /api/stock-alerts` | `admin` o `kitchen`; insumos bajo mínimo |
+| Panel | `GET /api/dashboard` | Uso de administración; devuelve ventas, pedidos activos, alertas y costos |
+| Aplicar alza oficial | `POST /api/admin/prices/beef-demo` | `admin`; aplica 56 Bs/kg y devuelve costos/márgenes |
+| Cambiar otro costo | `POST /api/admin/prices` | `admin`; recibe `{ ingredientId, unitCost, note }` |
+| Mermas | `GET/POST /api/admin/waste` | `admin`; el POST recibe `{ ingredientId, quantity, reason }` |
+| Recomendaciones | `GET /api/admin/recommendations` | `admin`; devuelve `{ traditional, ai, source, requiresHumanApproval }` |
+| Ejecutar escenario completo | `POST /api/demo/scenario` | `admin`; reinicia existencias al inicial, aplica el precio de carne y crea los pedidos oficiales |
 
-Las rutas son una propuesta de contrato, no endpoints confirmados. Si el backend usa otras rutas o nombres, actualizar este documento y los tipos frontend en conjunto.
+Para el escenario completo, `POST /api/demo/scenario` debe ejecutarse solo cuando el usuario inicia o reinicia explícitamente la demo: la operación modifica existencias y crea pedidos. No llamarlo al cargar una página.
 
-## Formas principales de datos
+## Formas de datos que consume el frontend
+
+### Inicio de sesión
+
+```json
+{ "email": "equipo@example.com", "password": "..." }
+```
+
+La respuesta contiene un token Bearer y el usuario. El frontend debe mapear el rol del backend al rol visual y guardar el token de forma coherente con la política de sesión del equipo. No guardar credenciales.
 
 ### Crear pedido
 
 ```json
 {
-  "mode": "mesa",
+  "mode": "Mesa",
   "tableNumber": 3,
   "items": [
     { "productId": "PROD-01", "quantity": 6 },
@@ -43,64 +56,17 @@ Las rutas son una propuesta de contrato, no endpoints confirmados. Si el backend
 }
 ```
 
-Para llevar se usa `mode: "para_llevar"`; la cantidad de envases se deriva de las unidades de platos según el caso y la calcula el backend. El cliente no debe enviar un saldo de inventario calculado.
+`mode` debe ser `Mesa` o `Para llevar`. Para llevar, el servidor descuenta INS-13 por cada plato. La interfaz muestra el total y consumo que devuelva la API.
 
-### Pedido guardado
+### Estados de pedidos
 
-```json
-{
-  "id": "pedido-101",
-  "number": 101,
-  "mode": "mesa",
-  "tableNumber": 3,
-  "status": "pendiente",
-  "totalBs": 208,
-  "createdAt": "2026-11-28T12:15:00-04:00",
-  "commands": [
-    { "area": "cocina", "status": "pendiente", "itemCount": 6 },
-    { "area": "barra", "status": "pendiente", "itemCount": 4 }
-  ],
-  "stockAlerts": []
-}
-```
+Los valores aceptados actualmente son `Pendiente`, `En preparación`, `Listo` y `Entregado`. Las líneas de pedido indican su área mediante valores del catálogo (`Cocina` o `Barra`); la pantalla operativa filtra esas líneas para mostrar la comanda correspondiente.
 
-Los valores del ejemplo son ilustrativos del escenario oficial. El frontend presenta la respuesta recibida; no crea números de pedido ni inventario de forma independiente.
+## Capacidades que todavía requieren coordinación
 
-### Inventario
+- No hay endpoint GET para consultar el historial de precios. `GET /api/suppliers` existe, pero solo devuelve proveedores y conteo de insumos.
+- No hay endpoint PATCH/POST para guardar si el administrador aceptó o descartó una recomendación. La API indica `requiresHumanApproval`, pero la decisión no se persiste aún.
+- No hay endpoint separado para márgenes: el panel devuelve costos y el endpoint `beef-demo` devuelve costos/márgenes después del alza.
+- La documentación indica `GET /api/dashboard` como admin, pero el frontend debe tratarlo como ruta protegida y confirmar con backend que el montaje final exige Bearer token.
 
-```json
-{
-  "ingredientId": "INS-01",
-  "name": "Carne de res",
-  "unit": "g",
-  "currentStock": 440,
-  "minimumStock": 1500,
-  "alert": true
-}
-```
-
-### Actualizar precio de compra
-
-```json
-{
-  "supplierId": "PROV-01",
-  "purchasePrice": 56,
-  "purchaseUnit": "kg",
-  "currency": "BOB",
-  "effectiveDate": "2026-11-28"
-}
-```
-
-La API normaliza el precio para las recetas y devuelve los nuevos costos y márgenes. Para el caso de carne, `56 Bs/kg` equivale a `0,056 Bs/g`.
-
-### Recomendación de IA
-
-Cada recomendación debe incluir `id`, `type`, `summary`, `reasoning`, `evidence`, `traditionalComparison`, `status` y las acciones sugeridas. El estado de revisión debe permitir al administrador aceptar o descartar la propuesta sin aplicarla automáticamente.
-
-## Estados y errores
-
-- Estados de preparación visibles: `pendiente`, `en_preparacion`, `listo`.
-- Áreas visibles: `cocina`, `barra`.
-- Modos de pedido: `mesa`, `para_llevar`.
-- Las respuestas de error deberían incluir un código estable y un mensaje legible, por ejemplo `{ "code": "STOCK_INSUFICIENTE", "message": "No hay existencias suficientes." }`.
-- Para la demo, acordar con backend una forma segura de volver al stock inicial y procesar los pedidos 101–103 una sola vez.
+Si se acuerdan nuevos endpoints o cambia la forma de las respuestas, actualizar los tipos de `src/app/core/api/contracts.ts` y este documento en el mismo cambio frontend.
