@@ -5,6 +5,15 @@ h2 { margin: 0; font: 500 1.45rem Georgia, "Times New Roman", serif; letter-spac
 .generated-at { margin: .7rem 0 1rem; color: #849187; font-size: .69rem; }
 .ai-text { margin: 0; padding: 1rem; border-left: 3px solid #8da98b; border-radius: .25rem .7rem .7rem .25rem; background: #f2f7f0; color: #425d48; font-size: .8rem; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 .human-note { margin: 1rem 0 0; color: #7a897e; font-size: .72rem; }
+.waiting-panel, .repricing-panel { margin-top: 1rem; }
+.waiting-list { display: grid; gap: .45rem; margin-top: .9rem; }
+.waiting-list > div { display: flex; justify-content: space-between; gap: .8rem; padding: .55rem .65rem; border: 1px solid #edf0e8; border-radius: .5rem; font-size: .72rem; }
+.waiting-list strong { color: #405c47; }
+.waiting-list span { color: #748579; white-space: nowrap; }
+.waiting-list span.is-late { color: #b25432; font-weight: 750; }
+.repricing-panel > p:not(.op-eyebrow) { color: #748178; font-size: .75rem; line-height: 1.5; }
+.repricing-panel td:last-child { min-width: 180px; color: #6e7f72; font-size: .7rem; line-height: 1.45; }
+.repricing-panel td:nth-child(2), .repricing-panel td:nth-child(3) { white-space: nowrap; }
 .comparison-panel { margin-top: 1rem; }
 .comparison-copy { color: #738177; font-size: .76rem; line-height: 1.55; }
 .official-example { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: 1rem 0; padding: .8rem; border-radius: .75rem; background: #f5f2e8; color: #736a4d; font-size: .72rem; }

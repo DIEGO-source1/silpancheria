@@ -186,12 +186,35 @@ export interface ApiPurchaseSuggestion {
   reason: string;
 }
 
+export interface ApiPriceSuggestion {
+  productId: string;
+  name: string;
+  currentPrice: number;
+  suggestedPrice: number;
+  baseCost: number;
+  currentCost: number;
+  costDelta: number;
+  drivers: string[];
+  reason: string;
+}
+
+export interface ApiWaitingOrder {
+  id: ApiNumber;
+  mode: ApiOrderMode;
+  tableNumber: string | null;
+  status: ApiOrderStatus;
+  minutesWaiting: number;
+}
+
 export interface ApiRecommendationsResponse {
   recommendationId: ApiNumber;
   status: 'Pendiente' | 'Aprobada' | 'Descartada';
   createdAt: string;
   suggestions: ApiPurchaseSuggestion[];
   traditional: ApiTraditionalRecommendation[];
+  priceSuggestions: ApiPriceSuggestion[];
+  waitingOrders: ApiWaitingOrder[];
+  source: 'local';
   ai: string;
   comparison: {
     traditionalRule: string;
@@ -208,13 +231,14 @@ export interface ReviewRecommendationRequest {
 export interface ReviewRecommendationResponse {
   ok: boolean;
   review: { id: ApiNumber; status: 'Aprobada' | 'Descartada'; reviewed_at: string; review_note: string };
+  appliedPrices?: Array<{ productId: string; price: number }>;
 }
 
 export interface ApiRecommendationHistoryItem {
   id: ApiNumber;
   created_at: string;
   status: 'Pendiente' | 'Aprobada' | 'Descartada';
-  payload: { suggestions: ApiPurchaseSuggestion[]; critical: ApiPurchaseSuggestion[]; generatedAt: string };
+  payload: { suggestions: ApiPurchaseSuggestion[]; critical: ApiPurchaseSuggestion[]; generatedAt: string; priceSuggestions?: ApiPriceSuggestion[]; waitingOrders?: ApiWaitingOrder[]; source?: 'local'; comparison?: ApiRecommendationsResponse['comparison'] };
   traditional: ApiTraditionalRecommendation[];
   ai_text: string;
   reviewed_at: string | null;
