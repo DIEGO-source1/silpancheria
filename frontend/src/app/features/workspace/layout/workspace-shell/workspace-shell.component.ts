@@ -16,7 +16,7 @@ import { SessionNavbarComponent } from '../../../../shared/navigation/session-na
           [session]="session"
           (toggleSidebar)="toggleSidebar()"
           (roleChange)="changeRole($event)"
-          (endDemo)="endDemo()"
+          (signOut)="endSession()"
         />
         <div class="workspace-region">
           <app-role-sidebar [role]="session.role" [open]="sidebarOpen()" (close)="closeSidebar()" />
@@ -47,13 +47,14 @@ export class WorkspaceShellComponent {
   }
 
   changeRole(role: SessionRole): void {
+    if (this.sessionStore.session()?.source !== 'demo') return;
     this.sessionStore.setDemoRole(role);
     this.closeSidebar();
     void this.router.navigateByUrl(DEFAULT_ROUTE_BY_ROLE[role]);
   }
 
-  endDemo(): void {
-    this.sessionStore.endDemo();
+  endSession(): void {
+    this.sessionStore.endSession();
     void this.router.navigateByUrl('/');
   }
 }

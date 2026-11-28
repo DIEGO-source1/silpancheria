@@ -3,10 +3,22 @@ import type { ApiRole } from '../api/contracts';
 export type SessionRole = 'caja' | 'cocina_barra' | 'administrador';
 
 export interface DemoSession {
+  source: 'demo';
   displayName: string;
   initials: string;
   role: SessionRole;
 }
+
+export interface ApiSession {
+  source: 'api';
+  displayName: string;
+  initials: string;
+  email: string;
+  role: SessionRole;
+  token: string;
+}
+
+export type WorkSession = DemoSession | ApiSession;
 
 export interface RoleOption {
   id: SessionRole;
