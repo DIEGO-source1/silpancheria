@@ -1,0 +1,517 @@
+{
+  "products": [
+    [
+      "PROD-01",
+      "Silpancho Clásico Cochabambino",
+      "Platos",
+      "Cocina",
+      28,
+      11.4
+    ],
+    [
+      "PROD-02",
+      "Silpancho Especial (Doble Huevo y Extra Carne)",
+      "Platos",
+      "Cocina",
+      35,
+      15.4
+    ],
+    [
+      "PROD-03",
+      "Trancapecho (Silpancho en Pan)",
+      "Platos",
+      "Cocina",
+      22,
+      9.55
+    ],
+    [
+      "PROD-04",
+      "Jugo de Naranja Natural (400 ml)",
+      "Bebidas",
+      "Barra",
+      10,
+      3.6
+    ],
+    [
+      "PROD-05",
+      "Soda / Gaseosa Personal (500 ml)",
+      "Bebidas",
+      "Barra",
+      8,
+      4.5
+    ]
+  ],
+  "ingredients": [
+    [
+      "INS-01",
+      "Carne de res (filete para apanar)",
+      "g",
+      "PROV-01",
+      0.048,
+      2500,
+      1500
+    ],
+    [
+      "INS-02",
+      "Arroz blanco",
+      "g",
+      "PROV-02",
+      0.008,
+      5000,
+      2000
+    ],
+    [
+      "INS-03",
+      "Papa blanca",
+      "g",
+      "PROV-03",
+      0.006,
+      6000,
+      2500
+    ],
+    [
+      "INS-04",
+      "Huevo fresco de granja",
+      "unid",
+      "PROV-04",
+      0.9,
+      60,
+      24
+    ],
+    [
+      "INS-05",
+      "Pan molido (para apanar)",
+      "g",
+      "PROV-05",
+      0.014,
+      2000,
+      800
+    ],
+    [
+      "INS-06",
+      "Pan marraqueta / redondo grande",
+      "unid",
+      "PROV-05",
+      1.2,
+      30,
+      12
+    ],
+    [
+      "INS-07",
+      "Tomate fresco (para sarza)",
+      "g",
+      "PROV-03",
+      0.008,
+      2500,
+      1000
+    ],
+    [
+      "INS-08",
+      "Cebolla roja (para sarza)",
+      "g",
+      "PROV-03",
+      0.007,
+      2000,
+      800
+    ],
+    [
+      "INS-09",
+      "Locoto fresco (para sarza)",
+      "g",
+      "PROV-03",
+      0.015,
+      600,
+      200
+    ],
+    [
+      "INS-10",
+      "Aceite vegetal de fritura",
+      "ml",
+      "PROV-02",
+      0.016,
+      4000,
+      1500
+    ],
+    [
+      "INS-11",
+      "Naranja fresca para jugo",
+      "g",
+      "PROV-06",
+      0.0072,
+      3500,
+      2000
+    ],
+    [
+      "INS-12",
+      "Soda / Gaseosa botella 500 ml",
+      "unid",
+      "PROV-07",
+      4.5,
+      48,
+      20
+    ],
+    [
+      "INS-13",
+      "Envase desechable (solo para llevar)",
+      "unid",
+      "PROV-08",
+      0.8,
+      100,
+      30
+    ]
+  ],
+  "recipes": {
+    "PROD-01": [
+      [
+        "INS-01",
+        140
+      ],
+      [
+        "INS-02",
+        120
+      ],
+      [
+        "INS-03",
+        180
+      ],
+      [
+        "INS-04",
+        1
+      ],
+      [
+        "INS-05",
+        30
+      ],
+      [
+        "INS-07",
+        50
+      ],
+      [
+        "INS-08",
+        30
+      ],
+      [
+        "INS-09",
+        10
+      ],
+      [
+        "INS-10",
+        35
+      ]
+    ],
+    "PROD-02": [
+      [
+        "INS-01",
+        200
+      ],
+      [
+        "INS-02",
+        120
+      ],
+      [
+        "INS-03",
+        180
+      ],
+      [
+        "INS-04",
+        2
+      ],
+      [
+        "INS-05",
+        40
+      ],
+      [
+        "INS-07",
+        50
+      ],
+      [
+        "INS-08",
+        30
+      ],
+      [
+        "INS-09",
+        10
+      ],
+      [
+        "INS-10",
+        40
+      ]
+    ],
+    "PROD-03": [
+      [
+        "INS-06",
+        1
+      ],
+      [
+        "INS-01",
+        110
+      ],
+      [
+        "INS-02",
+        60
+      ],
+      [
+        "INS-03",
+        80
+      ],
+      [
+        "INS-04",
+        1
+      ],
+      [
+        "INS-05",
+        25
+      ],
+      [
+        "INS-07",
+        30
+      ],
+      [
+        "INS-08",
+        20
+      ],
+      [
+        "INS-09",
+        5
+      ],
+      [
+        "INS-10",
+        25
+      ]
+    ],
+    "PROD-04": [
+      [
+        "INS-11",
+        500
+      ]
+    ],
+    "PROD-05": [
+      [
+        "INS-12",
+        1
+      ]
+    ]
+  },
+  "suppliers": [
+    [
+      "PROV-01",
+      "Frigorífico del Valle"
+    ],
+    [
+      "PROV-02",
+      "Abarrotes Central"
+    ],
+    [
+      "PROV-03",
+      "Agrícola Quillacollo"
+    ],
+    [
+      "PROV-04",
+      "Avícola Tunari"
+    ],
+    [
+      "PROV-05",
+      "Panadería La Espiga"
+    ],
+    [
+      "PROV-06",
+      "Frutas del Trópico"
+    ],
+    [
+      "PROV-07",
+      "Embotelladora Boliviana"
+    ],
+    [
+      "PROV-08",
+      "EcoEmpaques SRL"
+    ]
+  ],
+  "priceHistory": [
+    [
+      "PH-01",
+      "INS-01",
+      "PROV-01",
+      "2026-11-06",
+      0.046,
+      "46 Bs/kg — inicio de mes"
+    ],
+    [
+      "PH-02",
+      "INS-01",
+      "PROV-01",
+      "2026-11-13",
+      0.048,
+      "48 Bs/kg — ajuste quincenal"
+    ],
+    [
+      "PH-03",
+      "INS-01",
+      "PROV-01",
+      "2026-11-20",
+      0.048,
+      "48 Bs/kg — estable"
+    ],
+    [
+      "PH-04",
+      "INS-01",
+      "PROV-01",
+      "2026-11-27",
+      0.056,
+      "56 Bs/kg — alza del caso práctico"
+    ],
+    [
+      "PH-05",
+      "INS-03",
+      "PROV-03",
+      "2026-11-10",
+      0.0055,
+      "5,50 Bs/kg"
+    ],
+    [
+      "PH-06",
+      "INS-03",
+      "PROV-03",
+      "2026-11-20",
+      0.006,
+      "6 Bs/kg"
+    ],
+    [
+      "PH-07",
+      "INS-04",
+      "PROV-04",
+      "2026-11-12",
+      0.85,
+      "0,85 Bs/unid"
+    ],
+    [
+      "PH-08",
+      "INS-04",
+      "PROV-04",
+      "2026-11-22",
+      0.9,
+      "0,90 Bs/unid"
+    ],
+    [
+      "PH-09",
+      "INS-10",
+      "PROV-02",
+      "2026-11-15",
+      0.016,
+      "16 Bs/L"
+    ],
+    [
+      "PH-10",
+      "INS-11",
+      "PROV-06",
+      "2026-11-15",
+      0.0072,
+      "7,20 Bs/kg"
+    ]
+  ],
+  "waste": [
+    [
+      "MER-01",
+      "2026-11-22",
+      "INS-07",
+      250,
+      "Tomate sobre-maduro descartado en limpieza"
+    ],
+    [
+      "MER-02",
+      "2026-11-23",
+      "INS-08",
+      180,
+      "Descarte de capas externas dañadas"
+    ],
+    [
+      "MER-03",
+      "2026-11-24",
+      "INS-10",
+      350,
+      "Recambio de aceite quemado en freidora"
+    ],
+    [
+      "MER-04",
+      "2026-11-25",
+      "INS-04",
+      2,
+      "Huevos quebrados durante recepción"
+    ],
+    [
+      "MER-05",
+      "2026-11-26",
+      "INS-11",
+      400,
+      "Naranjas con daño en cáscara"
+    ],
+    [
+      "MER-06",
+      "2026-11-27",
+      "INS-01",
+      180,
+      "Recorte de nervios y grasa no aprovechable"
+    ]
+  ],
+  "sales": [
+    [
+      "2026-11-24",
+      "PROD-01",
+      8
+    ],
+    [
+      "2026-11-25",
+      "PROD-01",
+      10
+    ],
+    [
+      "2026-11-26",
+      "PROD-01",
+      9
+    ],
+    [
+      "2026-11-27",
+      "PROD-01",
+      12
+    ],
+    [
+      "2026-11-24",
+      "PROD-03",
+      5
+    ],
+    [
+      "2026-11-25",
+      "PROD-03",
+      6
+    ],
+    [
+      "2026-11-26",
+      "PROD-03",
+      7
+    ],
+    [
+      "2026-11-27",
+      "PROD-03",
+      8
+    ],
+    [
+      "2026-11-24",
+      "PROD-04",
+      6
+    ],
+    [
+      "2026-11-25",
+      "PROD-04",
+      8
+    ],
+    [
+      "2026-11-26",
+      "PROD-04",
+      7
+    ],
+    [
+      "2026-11-27",
+      "PROD-04",
+      10
+    ]
+  ]
+}

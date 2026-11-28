@@ -1,0 +1,13 @@
+require('dotenv').config();
+const {Pool}=require('pg'),fs=require('node:fs'),path=require('node:path');
+const d=JSON.parse(fs.readFileSync(path.join(__dirname,'../db/catalogo-oficial.json'),'utf8'));
+const pool=new Pool({connectionString:process.env.DATABASE_URL,ssl:{rejectUnauthorized:false}});
+(async()=>{const c=await pool.connect();try{await c.query('BEGIN');
+for(const [id,name] of d.suppliers) await c.query('INSERT INTO suppliers(id,name) VALUES($1,$2) ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name',[id,name]);
+for(const p of d.products) await c.query(`INSERT INTO products(id,name,category,area,sale_price,base_cost) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name,category=EXCLUDED.category,area=EXCLUDED.area,sale_price=EXCLUDED.sale_price,base_cost=EXCLUDED.base_cost`,p);
+for(const i of d.ingredients) await c.query(`INSERT INTO ingredients(id,name,unit,supplier_id,unit_cost,initial_stock,minimum_stock,stock) VALUES($1,$2,$3,$4,$5,$6,$7,$6) ON CONFLICT(id) DO NOTHING`,[i[0],i[1],i[2],i[3],i[4],i[5],i[6]]);
+for(const [pid,rows] of Object.entries(d.recipes)) for(const [iid,q] of rows) await c.query('INSERT INTO recipes(product_id,ingredient_id,quantity) VALUES($1,$2,$3) ON CONFLICT(product_id,ingredient_id) DO UPDATE SET quantity=EXCLUDED.quantity',[pid,iid,q]);
+for(const x of d.priceHistory) await c.query('INSERT INTO price_history(id,ingredient_id,supplier_id,recorded_at,unit_cost,note) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(id) DO NOTHING',x);
+for(const x of d.sales) await c.query('INSERT INTO historical_sales(sold_on,product_id,quantity) SELECT $1,$2,$3 WHERE NOT EXISTS (SELECT 1 FROM historical_sales WHERE sold_on=$1 AND product_id=$2)',x);
+for(const x of d.waste) await c.query('INSERT INTO waste(id,recorded_at,ingredient_id,quantity,reason) VALUES($1,$2,$3,$4,$5) ON CONFLICT(id) DO NOTHING',x);
+await c.query('COMMIT');console.log('Catálogo oficial importado. El stock existente no se sobrescribe.');}catch(e){await c.query('ROLLBACK');console.error(e);process.exitCode=1}finally{c.release();await pool.end()}})();
